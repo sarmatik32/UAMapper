@@ -137,7 +137,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
   return (
     <div
       id="map-legend-widget-container"
-      className={`fixed md:absolute z-[990] ${positionClasses} max-md:!bottom-[calc(7rem+env(safe-area-inset-bottom))] max-md:!top-auto max-md:!left-3 max-md:right-auto select-none transition-all duration-300 pointer-events-auto max-w-[340px] ${isCollapsed ? 'max-md:w-[172px]' : 'max-md:right-3 max-md:!w-auto max-md:max-w-none'}`}
+      className={`fixed md:absolute z-[990] ${positionClasses} max-md:!top-auto max-md:!left-3 max-md:!right-3 max-md:!bottom-[calc(7rem+env(safe-area-inset-bottom))] select-none transition-all duration-300 pointer-events-auto w-[calc(100vw-24px)] max-w-[440px] md:w-auto md:max-w-[340px]`}
       style={{ fontFamily: fontFamily || 'inherit' }}
     >
       {/* Apple Frosted Glass Container with Specular Highlights */}
@@ -164,14 +164,14 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
         {/* Header */}
         <div
-          className={`relative z-[1] px-3.5 py-2.5 flex items-center justify-between border-b cursor-pointer transition-colors backdrop-blur-xl ${
+          className={`relative z-[1] px-3.5 py-3 max-md:px-3 max-md:py-3.5 flex items-center justify-between gap-2 border-b cursor-pointer transition-colors backdrop-blur-xl ${
             isLight
               ? 'border-white/45 bg-white/22 hover:bg-white/38 text-slate-900'
               : 'border-white/12 bg-white/[0.045] hover:bg-white/[0.09] text-white'
           }`}
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <div
               className={`w-6 h-6 rounded-full flex items-center justify-center border shadow-sm backdrop-blur-md ${
                 isLight
@@ -182,7 +182,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
               <Layers className="w-3.5 h-3.5 shrink-0" />
             </div>
             <span
-              className={`text-[11.5px] font-black tracking-[0.08em] uppercase ${
+              className={`text-[11.5px] max-md:text-[11px] font-black tracking-[0.08em] uppercase min-w-0 ${
                 isLight
                   ? 'text-slate-900'
                   : 'text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]'
@@ -190,12 +190,12 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
               style={{ fontFamily: fontFamily || 'inherit' }}
             >
               <span className="max-md:hidden">{config.title || (isUa ? 'УМОВНІ ПОЗНАЧЕННЯ:' : 'CONVENTIONAL SIGNS:')}</span>
-              <span className="hidden max-md:inline text-[11px] font-black tracking-wide">{isUa ? 'ПОЗНАЧЕННЯ' : 'LEGEND'}</span>
+              <span className="hidden max-md:inline text-[11px] font-black tracking-[0.055em] whitespace-nowrap">{isUa ? 'УМОВНІ ПОЗНАЧЕННЯ' : 'LEGEND'}</span>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span
-              className={`text-[10.5px] font-black px-2 py-0.5 rounded-full border shadow-sm backdrop-blur-md ${
+              className={`text-[10.5px] max-md:text-[11px] font-black px-2.5 py-1 rounded-full border shadow-sm backdrop-blur-md shrink-0 ${
                 isLight
                   ? 'bg-slate-200 border-slate-300/80 text-slate-800'
                   : 'bg-white/15 border-white/20 text-white'
@@ -206,7 +206,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
             </span>
             <button
               type="button"
-              className={`w-6 h-6 rounded-full flex items-center justify-center border transition-all ${
+              className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all shrink-0 ${
                 isLight
                   ? 'bg-slate-200/80 hover:bg-slate-300 border-slate-300/80 text-slate-700'
                   : 'bg-white/10 hover:bg-white/20 border border-white/20 text-white/90'
@@ -220,7 +220,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
         {/* Content Body */}
         {!isCollapsed && (
-          <div className="relative z-[1] p-2 space-y-1.5 max-h-[290px] max-md:max-h-[38dvh] overflow-y-auto overscroll-contain custom-scrollbar">
+          <div className="relative z-[1] p-2.5 space-y-1.5 max-h-[290px] max-md:max-h-[34dvh] overflow-y-auto overscroll-contain custom-scrollbar">
             {visibleItems.length === 0 ? (
               <div
                 className={`py-3 px-2 text-center text-[11px] italic ${
