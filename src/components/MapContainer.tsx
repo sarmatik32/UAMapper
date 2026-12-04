@@ -26,6 +26,7 @@ import { AirAlertsLayer } from './AirAlertsLayer';
 import { LiveThreatsLayer } from './LiveThreatsLayer';
 import { getMapFontFamilyCss, getFontEmbedCSS } from '../utils/mapFonts';
 import { MapLegendWidget } from './MapLegendWidget';
+import { getIconSvgContent, MONITORWAR_ICON_ASSETS } from './IconLibrary';
 
 export interface MapContainerRef {
   exportPNG: () => void;
@@ -5941,33 +5942,88 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           />
         )}
 
-        {/* Tactical Legend Box - captured in PNG */}
+        {/* Map disclaimer with horizontal conventional-signs strip below it */}
         {(showLegendOverlay || isExporting || isCopying) && (
-          <div 
-            className={`tactical-legend-container absolute left-0 right-0 z-20 select-none pointer-events-none transition-all duration-300 flex justify-center ${
+          <div
+            className={`tactical-legend-container absolute left-0 right-0 z-20 select-none pointer-events-none transition-all duration-300 flex flex-col items-center gap-1.5 px-2 ${
               (selectedMarkerId && !(isExporting || isCopying)) ? 'bottom-[250px] md:bottom-6' : 'bottom-6'
             }`}
             style={{ fontFamily: fontCssValue }}
           >
-            <div 
-              className={`tactical-legend-wrapper px-4 py-2 md:px-6 md:py-1.5 border rounded-2xl md:rounded-full shadow-2xl transition-all flex items-center justify-center max-w-[92vw] sm:max-w-[85vw] pointer-events-auto ${
-                theme === 'light' 
-                  ? 'bg-slate-950/50 border-slate-900/30 text-slate-100' 
+            <div
+              className={`tactical-legend-wrapper px-4 py-2 md:px-6 md:py-1.5 border rounded-2xl md:rounded-full shadow-2xl transition-all flex items-center justify-center max-w-[92vw] sm:max-w-[85vw] pointer-events-auto backdrop-blur-xl ${
+                theme === 'light'
+                  ? 'bg-slate-950/50 border-slate-900/30 text-slate-100'
                   : 'bg-white/50 border-white/20 text-slate-950'
               }`}
               style={{ fontFamily: fontCssValue }}
             >
-              <p 
+              <p
                 className="tactical-legend-text text-[7.5px] sm:text-[8px] md:text-[9px] font-bold opacity-95 text-center whitespace-normal md:whitespace-nowrap leading-relaxed"
                 style={{ fontFamily: fontCssValue }}
               >
-                {legendOverlayText !== undefined && legendOverlayText !== '' 
-                  ? legendOverlayText 
-                  : (language === 'uk' 
-                    ? 'Ця карта має інформаційний характер, не є офіційним джерелом. Дані які відображені на карті сформовані виключно на основі інформації з каналу @krrig_alerts' 
+                {legendOverlayText !== undefined && legendOverlayText !== ''
+                  ? legendOverlayText
+                  : (language === 'uk'
+                    ? 'Ця карта має інформаційний характер, не є офіційним джерелом. Дані які відображені на карті сформовані виключно на основі інформації з каналу @krrig_alerts'
                     : 'This map is for informational purposes only and is not an official source. The data displayed on the map is formed solely on the basis of information from the @krrig_alerts channel')}
               </p>
             </div>
+
+            {mapLegendConfig?.enabled && mapLegendConfig.items?.some((item) => item.visible !== false) && (
+              <div
+                className={`tactical-map-signs-strip max-w-[92vw] sm:max-w-[85vw] w-fit px-2.5 py-1.5 rounded-2xl border shadow-xl backdrop-blur-xl pointer-events-auto ${
+                  theme === 'light'
+                    ? 'bg-slate-950/50 border-slate-900/30 text-slate-100'
+                    : 'bg-white/50 border-white/20 text-slate-950'
+                }`}
+                style={{ fontFamily: fontCssValue }}
+              >
+                <div className="text-[8px] sm:text-[9px] font-black tracking-[0.12em] uppercase opacity-80 px-1 mb-1">
+                  {language === 'uk' ? 'УМОВНІ ПОЗНАЧЕННЯ' : 'MAP LEGEND'}
+                </div>
+                <div className="flex flex-row flex-nowrap items-center gap-2 overflow-x-auto max-w-full overscroll-x-contain custom-scrollbar">
+                  {mapLegendConfig.items.filter((item) => item.visible !== false).map((item) => {
+                    const color = item.color || '#ef4444';
+                    const asset = item.customIconUrl || MONITORWAR_ICON_ASSETS[item.iconType || ''] ||
+                      (item.iconType === 'standard-aircraft' ? '/img/aircraft.png' : item.iconType === 'standard-symbol-2' ? '/img/icon2.png' : '');
+                    return (
+                      <div key={item.id} className={`flex items-center gap-1.5 shrink-0 px-2 py-1 rounded-xl border backdrop-blur-md ${
+                        theme === 'light' ? 'bg-white/10 border-white/20' : 'bg-slate-950/10 border-white/20'
+                      }`}>
+                        <div className="w-5 h-5 shrink-0 flex items-center justify-center">
+                          {asset ? (
+                            <div className="w-4 h-4" style={{
+                              backgroundColor: color,
+                              WebkitMaskImage: `url("${asset}")`,
+                              maskImage: `url("${asset}")`,
+                              WebkitMaskSize: 'contain',
+                              maskSize: 'contain',
+                              WebkitMaskRepeat: 'no-repeat',
+                              maskRepeat: 'no-repeat',
+                              WebkitMaskPosition: 'center',
+                              maskPosition: 'center',
+                            }} />
+                          ) : item.iconType === 'explosion' ? (
+                            <span className="text-base leading-none">💥</span>
+                          ) : item.iconType === 'arrow' ? (
+                            <span className="text-base leading-none font-black" style={{ color }}>➔</span>
+                          ) : item.iconType === 'dot' ? (
+                            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
+                          ) : (
+                            <span className="w-4 h-4 [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{
+                              __html: getIconSvgContent(item.iconType || 'plane', color, theme === 'light' ? '#ffffff' : '#0f172a')
+                            }} />
+                          )}
+                        </div>
+                        <span className="text-[8px] sm:text-[9px] font-bold whitespace-nowrap">{item.name}</span>
+                        {item.countText && <span className="text-[8px] sm:text-[9px] font-black whitespace-nowrap opacity-90">{item.countText}</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -6697,8 +6753,7 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           }
           /* Hide logo and legend on mobile screens, but show them when exporting/copying */
           @media (max-width: 767px) {
-            .tactical-logo-container-outer,
-            .tactical-legend-container {
+            .tactical-logo-container-outer {
               display: none !important;
             }
             .exporting-map .tactical-logo-container-outer,
