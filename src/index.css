@@ -285,3 +285,55 @@ html, body {
 .neptun-live-target-card__value { display:block; color:#fff; font-size:13px; font-weight:800; }
 .neptun-live-target-card__description { color:#e0e8f5; font-size:12px; line-height:1.6; border-top:1px solid rgba(255,255,255,.2); padding-top:10px; }
 @media(max-width:420px) { .leaflet-popup.neptun-threat-popup .leaflet-popup-content { min-width:220px; max-width:calc(100vw - 56px); max-height:52vh; } .neptun-live-target-card { padding:13px; } }
+
+
+/* UA Mapper reference palette: clean light OSM canvas and restrained controls */
+.leaflet-container {
+  background: #f1f1ef !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(31, 41, 55, 0.14) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 4px 16px rgba(31, 41, 55, 0.12) !important;
+  backdrop-filter: blur(12px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+}
+
+.leaflet-bar a {
+  color: #374151 !important;
+  border-bottom-color: rgba(31, 41, 55, 0.1) !important;
+}
+
+.leaflet-bar a:hover {
+  background: #eef2f7 !important;
+  color: #111827 !important;
+}
+
+.leaflet-bar a.leaflet-disabled {
+  color: #9ca3af !important;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #64748b !important;
+  border-color: rgba(31, 41, 55, 0.1) !important;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: #2563eb !important;
+}
+
+.leaflet-tooltip.air-alert-tooltip,
+.leaflet-tooltip.deepstate-tactical-tooltip {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border: 1px solid rgba(31, 41, 55, 0.16) !important;
+  color: #1f2937 !important;
+  box-shadow: 0 4px 16px rgba(31, 41, 55, 0.14) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.leaflet-tooltip.air-alert-tooltip::before,
+.leaflet-tooltip.deepstate-tactical-tooltip::before {
+  border-top-color: rgba(255, 255, 255, 0.97) !important;
+}
