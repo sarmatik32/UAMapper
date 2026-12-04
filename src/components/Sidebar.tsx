@@ -866,7 +866,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       const color = marker.color || '#ef4444';
       const key = `marker:${iconType}:${color.toLowerCase()}:${marker.customIconUrl || ''}`;
       const icon = ICON_TYPES.find((entry) => entry.id === iconType);
-      const name = marker.title || customIconTitles[iconType] || (icon ? (language === 'uk' ? icon.nameUa : icon.nameEn) : (language === 'uk' ? 'Маркер' : 'Marker'));
+      const name = customIconTitles[iconType]?.trim() || marker.title?.trim() || (icon ? (language === 'uk' ? icon.nameUa : icon.nameEn) : (language === 'uk' ? 'Маркер' : 'Marker'));
       addItem(key, {
         id: key,
         iconType,
@@ -2596,6 +2596,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       const val = e.target.value;
                       if (selectedMarker) {
                         handlePropChange('title', val);
+                        onUpdateCustomIconTitle(selectedMarker.iconType || activeIconType, val);
                       } else {
                         handlePropChange('title', val);
                         onUpdateCustomIconTitle(activeIconType, val);
