@@ -18,7 +18,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
   theme,
   fontFamily,
 }) => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingCount, setEditingCount] = useState('');
 
@@ -137,7 +137,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
   return (
     <div
       id="map-legend-widget-container"
-      className={`absolute z-[990] ${positionClasses} select-none transition-all duration-300 pointer-events-auto max-w-[340px] w-auto`}
+      className={`fixed md:absolute z-[990] ${positionClasses} max-md:!bottom-[calc(7rem+env(safe-area-inset-bottom))] max-md:!top-auto max-md:!left-3 max-md:right-auto select-none transition-all duration-300 pointer-events-auto max-w-[340px] ${isCollapsed ? 'max-md:w-[172px]' : 'max-md:right-3 max-md:!w-auto max-md:max-w-none'}`}
       style={{ fontFamily: fontFamily || 'inherit' }}
     >
       {/* Apple Frosted Glass Container with Specular Highlights */}
@@ -171,7 +171,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
           }`}
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <div
               className={`w-6 h-6 rounded-full flex items-center justify-center border shadow-sm backdrop-blur-md ${
                 isLight
@@ -189,7 +189,8 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
               }`}
               style={{ fontFamily: fontFamily || 'inherit' }}
             >
-              {config.title || (isUa ? 'УМОВНІ ПОЗНАЧЕННЯ:' : 'CONVENTIONAL SIGNS:')}
+              <span className="max-md:hidden">{config.title || (isUa ? 'УМОВНІ ПОЗНАЧЕННЯ:' : 'CONVENTIONAL SIGNS:')}</span>
+              <span className="hidden max-md:inline text-[11px] font-black tracking-wide">{isUa ? 'ПОЗНАЧЕННЯ' : 'LEGEND'}</span>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -219,7 +220,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
         {/* Content Body */}
         {!isCollapsed && (
-          <div className="relative z-[1] p-2 space-y-1.5 max-h-[290px] overflow-y-auto custom-scrollbar">
+          <div className="relative z-[1] p-2 space-y-1.5 max-h-[290px] max-md:max-h-[38dvh] overflow-y-auto overscroll-contain custom-scrollbar">
             {visibleItems.length === 0 ? (
               <div
                 className={`py-3 px-2 text-center text-[11px] italic ${
@@ -237,7 +238,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl border shadow-[0_2px_10px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-200 text-xs ${
+                    className={`flex items-center justify-between gap-2 px-2 py-1.5 max-md:py-2.5 rounded-xl border shadow-[0_2px_10px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-200 text-xs ${
                       isLight
                         ? 'bg-white/24 hover:bg-white/42 border-white/48 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_3px_10px_rgba(15,23,42,0.045)] text-slate-900'
                         : 'bg-white/[0.055] hover:bg-white/[0.10] border-white/12 text-white'
