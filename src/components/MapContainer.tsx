@@ -25,7 +25,6 @@ import { createExplosionIcon, createCustomImageIcon, createFadeGlowIcon, createA
 import { AirAlertsLayer } from './AirAlertsLayer';
 import { LiveThreatsLayer } from './LiveThreatsLayer';
 import { getMapFontFamilyCss, getFontEmbedCSS } from '../utils/mapFonts';
-import { MapLegendWidget } from './MapLegendWidget';
 import { getIconSvgContent, MONITORWAR_ICON_ASSETS } from './IconLibrary';
 
 export interface MapContainerRef {
@@ -5930,17 +5929,6 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
         )}
 
         {/* Tiled watermark is rendered in Leaflet's watermarkPane below settlement labels. */}
-
-        {/* Tactical Conventional Signs Legend ("УМОВНІ ПОЗНАЧЕННЯ:") */}
-        {mapLegendConfig && mapLegendConfig.enabled && (
-          <MapLegendWidget
-            config={mapLegendConfig}
-            onUpdateConfig={(cfg) => onUpdateMapLegendConfig?.(cfg)}
-            language={language}
-            theme={theme || 'dark'}
-            fontFamily={fontCssValue}
-          />
-        )}
 
         {/* Map disclaimer with horizontal conventional-signs strip below it */}
         {(showLegendOverlay || isExporting || isCopying) && (
