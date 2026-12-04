@@ -5614,7 +5614,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <div
                           key={item.id}
                           className={`p-2 rounded-xl border flex flex-col gap-1.5 ${
-                            theme === 'light' ? 'bg-white border-slate-200' : 'bg-black/20 border-white/10'
+                            theme === 'light' ? 'bg-white/45 border-white/75 shadow-[0_4px_14px_rgba(15,23,42,0.06)] backdrop-blur-xl' : 'bg-white/[0.06] border-white/15 backdrop-blur-xl'
                           }`}
                         >
                           <div className="flex items-center gap-2">
