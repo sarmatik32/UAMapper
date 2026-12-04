@@ -220,7 +220,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
         {/* Content Body */}
         {!isCollapsed && (
-          <div className="relative z-[1] p-2.5 space-y-1.5 max-h-[290px] max-md:max-h-[34dvh] overflow-y-auto overscroll-contain custom-scrollbar">
+          <div className="relative z-[1] flex flex-row flex-nowrap items-stretch gap-2 p-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain custom-scrollbar max-w-full">
             {visibleItems.length === 0 ? (
               <div
                 className={`py-3 px-2 text-center text-[11px] italic ${
@@ -238,7 +238,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center justify-between gap-2 px-2 py-1.5 max-md:py-2.5 rounded-xl border shadow-[0_2px_10px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-200 text-xs ${
+                    className={`flex flex-row items-center justify-between gap-2 px-2.5 py-2 min-w-[164px] max-w-[230px] shrink-0 rounded-xl border shadow-[0_2px_10px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-200 text-xs ${
                       isLight
                         ? 'bg-white/24 hover:bg-white/42 border-white/48 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_3px_10px_rgba(15,23,42,0.045)] text-slate-900'
                         : 'bg-white/[0.055] hover:bg-white/[0.10] border-white/12 text-white'
