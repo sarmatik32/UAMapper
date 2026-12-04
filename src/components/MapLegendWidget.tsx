@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapLegendConfig, MapLegendItem } from '../types';
-import { getIconSvgContent } from './IconLibrary';
+import { getIconSvgContent, MONITORWAR_ICON_ASSETS } from './IconLibrary';
 import { Layers, ChevronDown, ChevronUp, Edit2, Check, Plus, Trash2, X } from 'lucide-react';
 
 interface MapLegendWidgetProps {
@@ -65,15 +65,25 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
       ? 'w-8 h-8 rounded-xl flex items-center justify-center p-1 bg-white/25 border border-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_8px_rgba(15,23,42,0.08)] shrink-0 backdrop-blur-xl'
       : 'w-8 h-8 rounded-xl flex items-center justify-center p-1 bg-slate-950/30 border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] shrink-0 backdrop-blur-xl';
 
-    if (item.customIconUrl) {
+    const standardIconAsset = item.iconType === 'standard-aircraft'
+      ? '/img/aircraft.png'
+      : item.iconType === 'standard-symbol-2'
+        ? '/img/icon2.png'
+        : '';
+    const recolorableAsset = item.customIconUrl || MONITORWAR_ICON_ASSETS[item.iconType || ''] || standardIconAsset;
+
+    // Use the exact same silhouette-mask coloring as map markers. MonitorWar and
+    // raster preset icons are image assets, so passing them through the SVG helper
+    // leaves their original white artwork unchanged.
+    if (recolorableAsset) {
       return (
         <div className={iconContainerClass} title={item.name}>
           <div
             className="w-6 h-6 drop-shadow-[0_1px_2px_rgba(15,23,42,0.28)]"
             style={{
               backgroundColor: color,
-              WebkitMaskImage: `url("${item.customIconUrl}")`,
-              maskImage: `url("${item.customIconUrl}")`,
+              WebkitMaskImage: `url("${recolorableAsset}")`,
+              maskImage: `url("${recolorableAsset}")`,
               WebkitMaskSize: 'contain',
               maskSize: 'contain',
               WebkitMaskRepeat: 'no-repeat',
