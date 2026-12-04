@@ -67,7 +67,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
     if (item.customIconUrl) {
       return (
-        <div className={iconContainerClass}>
+        <div className={iconContainerClass} style={{ borderColor: `${color}85`, backgroundColor: `${color}18` }}>
           <div
             className="w-5 h-5"
             style={{
@@ -88,7 +88,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
     if (item.iconType === 'explosion') {
       return (
-        <div className={`${iconContainerClass} text-base filter drop-shadow-sm`}>
+        <div className={`${iconContainerClass} text-base filter drop-shadow-sm`} style={{ borderColor: `${color}85`, backgroundColor: `${color}18` }}>
           💥
         </div>
       );
@@ -96,7 +96,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
     if (item.iconType === 'arrow') {
       return (
-        <div className={`${iconContainerClass} font-bold text-sm`} style={{ color }}>
+        <div className={`${iconContainerClass} font-bold text-sm`} style={{ color, borderColor: `${color}85`, backgroundColor: `${color}18` }}>
           ➔
         </div>
       );
@@ -104,7 +104,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
     if (item.iconType === 'dot') {
       return (
-        <div className={iconContainerClass}>
+        <div className={iconContainerClass} style={{ borderColor: `${color}85`, backgroundColor: `${color}18` }}>
           <div className="w-3.5 h-3.5 rounded-full shadow-sm" style={{ backgroundColor: color }} />
         </div>
       );
@@ -113,7 +113,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
     // Default SVG icons
     const svgString = getIconSvgContent(item.iconType || 'plane', color, isLight ? '#0f172a' : '#ffffff');
     return (
-      <div className={iconContainerClass}>
+      <div className={iconContainerClass} style={{ borderColor: `${color}85`, backgroundColor: `${color}18` }}>
         <div
           className="w-5 h-5 flex items-center justify-center drop-shadow-sm"
           dangerouslySetInnerHTML={{ __html: svgString }}
