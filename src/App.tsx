@@ -559,7 +559,7 @@ export default function App() {
   const [activeTileLayer, setActiveTileLayer] = useState<TileLayerConfig>(() => {
     const savedId = localStorage.getItem('visicom_active_layer');
     if (savedId === 'esri_light_gray' || savedId === 'esri_dark_gray' || savedId === 'carto_dark' || savedId === 'carto_light') {
-      return TILE_LAYERS.find((l) => l.id === 'war_monitor_base') || TILE_LAYERS[0];
+      return TILE_LAYERS.find((l) => l.id === 'osm') || TILE_LAYERS[0];
     }
     if (savedId === 'esri_topo') {
       const deepstate = TILE_LAYERS.find((l) => l.id === 'deepstatemap');
@@ -570,7 +570,7 @@ export default function App() {
     if (savedId === 'carto_dark' || savedId === 'carto_light') {
       return TILE_LAYERS.find((l) => l.id === 'war_monitor_base') || TILE_LAYERS[0];
     }
-    return matched || TILE_LAYERS.find((l) => l.id === 'deepstatemap') || TILE_LAYERS[0];
+    return matched || TILE_LAYERS.find((l) => l.id === 'osm') || TILE_LAYERS[0];
   });
 
   const [watermarkType, setWatermarkType] = useState<WatermarkType>(() => {
@@ -670,7 +670,7 @@ export default function App() {
     }
     return {
       enabled: true,
-      color: '#10b981',
+      color: '#781D1D',
       weight: 2.2,
       opacity: 0.95,
       strokeStyle: 'solid',
