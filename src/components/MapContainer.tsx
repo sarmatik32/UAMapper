@@ -5972,23 +5972,20 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
 
             {mapLegendConfig?.enabled && mapLegendConfig.items?.some((item) => item.visible !== false) && (
               <div
-                className={`tactical-map-signs-strip max-w-[92vw] sm:max-w-[85vw] w-fit px-2.5 py-1.5 rounded-2xl border shadow-xl backdrop-blur-xl pointer-events-auto ${
+                className={`tactical-map-signs-strip w-fit max-w-[92vw] sm:max-w-[85vw] px-2.5 py-1.5 rounded-2xl border shadow-xl backdrop-blur-xl pointer-events-auto ${
                   theme === 'light'
                     ? 'bg-slate-950/50 border-slate-900/30 text-slate-100'
                     : 'bg-white/50 border-white/20 text-slate-950'
                 }`}
                 style={{ fontFamily: fontCssValue }}
               >
-                <div className="text-[8px] sm:text-[9px] font-black tracking-[0.12em] uppercase opacity-80 px-1 mb-1">
-                  {language === 'uk' ? 'УМОВНІ ПОЗНАЧЕННЯ' : 'MAP LEGEND'}
-                </div>
-                <div className="flex flex-row flex-nowrap items-center gap-2 overflow-x-auto max-w-full overscroll-x-contain custom-scrollbar">
+                <div className="flex flex-row flex-wrap items-center justify-center gap-2 w-full">
                   {mapLegendConfig.items.filter((item) => item.visible !== false).map((item) => {
                     const color = item.color || '#ef4444';
                     const asset = item.customIconUrl || MONITORWAR_ICON_ASSETS[item.iconType || ''] ||
                       (item.iconType === 'standard-aircraft' ? '/img/aircraft.png' : item.iconType === 'standard-symbol-2' ? '/img/icon2.png' : '');
                     return (
-                      <div key={item.id} className={`flex items-center gap-1.5 shrink-0 px-2 py-1 rounded-xl border backdrop-blur-md ${
+                      <div key={item.id} className={`flex items-center justify-center gap-1.5 shrink-0 px-2 py-1 rounded-xl border backdrop-blur-md ${
                         theme === 'light' ? 'bg-white/10 border-white/20' : 'bg-slate-950/10 border-white/20'
                       }`}>
                         <div className="w-5 h-5 shrink-0 flex items-center justify-center">
