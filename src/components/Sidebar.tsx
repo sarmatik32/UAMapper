@@ -841,7 +841,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     input.click();
   };
 
-  const synchronizedLegendItems = (() => {
+  const synchronizedLegendItems = React.useMemo(() => {
     const itemsMap = new Map<string, MapLegendItem>();
 
     const addItem = (key: string, item: MapLegendItem) => {
@@ -929,7 +929,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
 
     return Array.from(itemsMap.values());
-  })();
+  }, [markers, drawnLines, customIconTitles, language, mapLegendConfig?.items]);
+
+  // Keep the map overlay legend synchronized with the actual markers and drawn-line endpoints.
+  // Compare serialized items before updating to avoid render loops and preserve user-edited names.
+  useEffect(() => {
+    if (!mapLegendConfig || !onUpdateMapLegendConfig) return;
+    const currentItems = JSON.stringify(mapLegendConfig.items || []);
+    const nextItems = JSON.stringify(synchronizedLegendItems);
+    if (currentItems !== nextItems) {
+      onUpdateMapLegendConfig({ ...mapLegendConfig, items: synchronizedLegendItems });
+    }
+  }, [synchronizedLegendItems, mapLegendConfig, onUpdateMapLegendConfig]);
 
   const handleSelectIconType = (iconTypeId: string) => {
     // 1. Automatically expand the styles/settings section when an icon is selected!
