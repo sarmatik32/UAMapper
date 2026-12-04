@@ -62,7 +62,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
     const color = item.color || '#ef4444';
     const isLight = theme === 'light';
     const iconContainerClass = isLight
-      ? 'w-8 h-8 rounded-xl flex items-center justify-center p-1 bg-white border border-slate-300 shadow-sm shrink-0'
+      ? 'w-8 h-8 rounded-xl flex items-center justify-center p-1 bg-white/55 border border-white/80 shadow-[0_2px_8px_rgba(15,23,42,0.08)] shrink-0'
       : 'w-8 h-8 rounded-xl flex items-center justify-center p-1 bg-slate-900/90 border border-white/20 shadow-inner backdrop-blur-md shrink-0';
 
     if (item.customIconUrl) {
@@ -132,9 +132,9 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
     >
       {/* Apple Frosted Glass Container with Specular Highlights */}
       <div
-        className={`relative rounded-[22px] overflow-hidden transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150 border ${
+        className={`relative rounded-[18px] overflow-hidden transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150 border ${
           isLight
-            ? 'bg-white/95 border-slate-300/80 shadow-[0_20px_45px_rgba(0,0,0,0.18),inset_0_1px_1px_rgba(255,255,255,1)] text-slate-900'
+            ? 'bg-white/68 border-white/75 shadow-[0_14px_36px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] text-slate-900'
             : 'bg-slate-950/85 border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.25)] text-white'
         }`}
         style={{ fontFamily: fontFamily || 'inherit' }}
@@ -152,7 +152,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
         <div
           className={`px-3.5 py-2.5 flex items-center justify-between border-b cursor-pointer transition-colors ${
             isLight
-              ? 'border-slate-200/90 bg-slate-100/90 hover:bg-slate-200/70 text-slate-900'
+              ? 'border-white/55 bg-white/35 hover:bg-white/55 text-slate-900'
               : 'border-white/15 bg-white/[0.06] hover:bg-white/[0.12] text-white'
           }`}
           onClick={() => setIsCollapsed(!isCollapsed)}
@@ -205,7 +205,7 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
 
         {/* Content Body */}
         {!isCollapsed && (
-          <div className="p-2.5 space-y-2 max-h-[290px] overflow-y-auto custom-scrollbar">
+          <div className="p-2 space-y-1.5 max-h-[290px] overflow-y-auto custom-scrollbar">
             {visibleItems.length === 0 ? (
               <div
                 className={`py-3 px-2 text-center text-[11px] italic ${
@@ -223,9 +223,9 @@ export const MapLegendWidget: React.FC<MapLegendWidgetProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-[16px] border shadow-sm backdrop-blur-md transition-all duration-200 text-xs ${
+                    className={`flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl border shadow-[0_2px_10px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-all duration-200 text-xs ${
                       isLight
-                        ? 'bg-slate-100/90 hover:bg-slate-200/70 border-slate-200/90 text-slate-900'
+                        ? 'bg-white/38 hover:bg-white/58 border-white/70 text-slate-900'
                         : 'bg-white/[0.08] hover:bg-white/[0.14] border-white/15 text-white'
                     }`}
                   >
