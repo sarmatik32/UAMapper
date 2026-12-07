@@ -3627,6 +3627,139 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </label>
                 </div>
               </div>
+              {/* Full map logo customization */}
+              <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {isUa ? 'Логотип на карті' : 'Map Logo'}
+                    </span>
+                    <span className="block text-[9px] text-slate-400">
+                      {isUa ? 'Повне налаштування верхнього брендингу' : 'Customize the top map branding'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onUpdateMapLogoTitle('UA Mapper');
+                      onUpdateMapLogoSubtitle('BY @KRRIG_ALERTS');
+                      onUpdateMapLogoTitleColor('#e1ff00');
+                      onUpdateMapLogoSubtitleColor('#ffffff');
+                      onUpdateMapLogoFont('inter');
+                      onUpdateMapLogoTitleSize(18);
+                      onUpdateMapLogoSubtitleSize(9);
+                      onUpdateMapLogoBackground('#111827');
+                      onUpdateMapLogoBackgroundOpacity(50);
+                      onUpdateMapLogoBorderColor('#ffffff');
+                      onUpdateMapLogoBorderOpacity(25);
+                      onUpdateMapLogoRadius(24);
+                      onUpdateMapLogoPadding(12);
+                      onUpdateMapLogoShowTelegram(true);
+                    }}
+                    className="px-2 py-1 rounded-lg text-[9px] font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/15"
+                  >
+                    {isUa ? 'Скинути' : 'Reset'}
+                  </button>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-black/20 p-3 space-y-2">
+                  <span className="block text-[8px] font-bold text-slate-400 uppercase tracking-wider">{isUa ? 'Попередній перегляд' : 'Live preview'}</span>
+                  <div className="flex justify-center">
+                    <div className="inline-flex items-center gap-2 border shadow-lg"
+                      style={{
+                        fontFamily: MAP_FONT_CONFIGS.find((font) => font.id === mapLogoFont)?.fontFamily || MAP_FONT_CONFIGS[0].fontFamily,
+                        backgroundColor: mapLogoBackground,
+                        backgroundImage: `linear-gradient(rgba(0,0,0,${1 - mapLogoBackgroundOpacity / 100}), rgba(0,0,0,${1 - mapLogoBackgroundOpacity / 100}))`,
+                        borderColor: mapLogoBorderColor,
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderRadius: mapLogoRadius,
+                        padding: `6px ${mapLogoPadding}px`,
+                        maxWidth: '100%',
+                      }}>
+                      <span className="font-bold leading-none whitespace-nowrap" style={{ color: mapLogoTitleColor, fontSize: mapLogoTitleSize, fontFamily: MAP_FONT_CONFIGS.find((font) => font.id === mapLogoFont)?.fontFamily || MAP_FONT_CONFIGS[0].fontFamily }}>{mapLogoTitle || 'UA Mapper'}</span>
+                      <span className="h-4 w-px bg-white/25" />
+                      <span className="font-bold uppercase leading-none whitespace-nowrap" style={{ color: mapLogoSubtitleColor, fontSize: mapLogoSubtitleSize, fontFamily: MAP_FONT_CONFIGS.find((font) => font.id === mapLogoFont)?.fontFamily || MAP_FONT_CONFIGS[0].fontFamily }}>{mapLogoSubtitle || 'BY @KRRIG_ALERTS'}</span>
+                      {mapLogoShowTelegram && <Send className="w-3.5 h-3.5 text-sky-500 shrink-0" />}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Основний напис' : 'Main title'}</span>
+                    <input type="text" maxLength={40} value={mapLogoTitle} onChange={(e) => onUpdateMapLogoTitle(e.target.value)}
+                      className="w-full border px-3 py-2 rounded-lg text-xs bg-white dark:bg-[#181d28] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200" />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Підпис / автор' : 'Subtitle / author'}</span>
+                    <input type="text" maxLength={48} value={mapLogoSubtitle} onChange={(e) => onUpdateMapLogoSubtitle(e.target.value)}
+                      className="w-full border px-3 py-2 rounded-lg text-xs bg-white dark:bg-[#181d28] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200" />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Шрифт' : 'Font family'}</span>
+                    <select value={mapLogoFont} onChange={(e) => onUpdateMapLogoFont(e.target.value)}
+                      className="w-full border px-3 py-2 rounded-lg text-xs bg-white dark:bg-[#181d28] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200">
+                      {MAP_FONT_CONFIGS.map((font) => <option key={font.id} value={font.id}>{font.name}</option>)}
+                    </select>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Колір назви' : 'Title color'}</span>
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181d28] p-1.5">
+                      <input type="color" value={mapLogoTitleColor} onChange={(e) => onUpdateMapLogoTitleColor(e.target.value)} className="w-7 h-7 border-0 bg-transparent cursor-pointer" />
+                      <span className="text-[9px] font-mono text-slate-500">{mapLogoTitleColor}</span>
+                    </div>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Колір підпису' : 'Subtitle color'}</span>
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181d28] p-1.5">
+                      <input type="color" value={mapLogoSubtitleColor} onChange={(e) => onUpdateMapLogoSubtitleColor(e.target.value)} className="w-7 h-7 border-0 bg-transparent cursor-pointer" />
+                      <span className="text-[9px] font-mono text-slate-500">{mapLogoSubtitleColor}</span>
+                    </div>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Фон' : 'Background'}</span>
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181d28] p-1.5">
+                      <input type="color" value={mapLogoBackground} onChange={(e) => onUpdateMapLogoBackground(e.target.value)} className="w-7 h-7 border-0 bg-transparent cursor-pointer" />
+                      <span className="text-[9px] font-mono text-slate-500">{mapLogoBackground}</span>
+                    </div>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Колір рамки' : 'Border color'}</span>
+                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181d28] p-1.5">
+                      <input type="color" value={mapLogoBorderColor} onChange={(e) => onUpdateMapLogoBorderColor(e.target.value)} className="w-7 h-7 border-0 bg-transparent cursor-pointer" />
+                      <span className="text-[9px] font-mono text-slate-500">{mapLogoBorderColor}</span>
+                    </div>
+                  </label>
+                </div>
+
+                {([
+                  ['mapLogoTitleSize', isUa ? 'Розмір назви' : 'Title size', mapLogoTitleSize, onUpdateMapLogoTitleSize, 10, 36, 'px'],
+                  ['mapLogoSubtitleSize', isUa ? 'Розмір підпису' : 'Subtitle size', mapLogoSubtitleSize, onUpdateMapLogoSubtitleSize, 6, 24, 'px'],
+                  ['mapLogoBackgroundOpacity', isUa ? 'Прозорість фону' : 'Background opacity', mapLogoBackgroundOpacity, onUpdateMapLogoBackgroundOpacity, 0, 100, '%'],
+                  ['mapLogoBorderOpacity', isUa ? 'Прозорість рамки' : 'Border opacity', mapLogoBorderOpacity, onUpdateMapLogoBorderOpacity, 0, 100, '%'],
+                  ['mapLogoRadius', isUa ? 'Заокруглення кутів' : 'Corner radius', mapLogoRadius, onUpdateMapLogoRadius, 0, 40, 'px'],
+                  ['mapLogoPadding', isUa ? 'Внутрішні відступи' : 'Inner padding', mapLogoPadding, onUpdateMapLogoPadding, 4, 32, 'px'],
+                ] as const).map(([id, label, value, update, min, max, unit]) => (
+                  <label key={id} className="block space-y-1">
+                    <span className="flex justify-between text-[9px] font-semibold text-slate-500 dark:text-slate-400">
+                      <span>{label}</span><span className="font-mono">{value}{unit}</span>
+                    </span>
+                    <input type="range" min={min} max={max} step="1" value={value}
+                      onChange={(e) => update(Number(e.target.value))}
+                      className="w-full accent-blue-500 h-1.5 bg-slate-200 dark:bg-white/10 rounded-lg cursor-pointer" />
+                  </label>
+                ))}
+
+                <label className="flex items-center justify-between gap-3 border-t border-slate-200 dark:border-white/10 pt-2">
+                  <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Показувати іконку Telegram' : 'Show Telegram icon'}</span>
+                  <input type="checkbox" checked={mapLogoShowTelegram} onChange={(e) => onUpdateMapLogoShowTelegram(e.target.checked)} className="accent-blue-500 w-4 h-4" />
+                </label>
+              </div>
+
               {/* Watermark Configuration Block */}
               <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
