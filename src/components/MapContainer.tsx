@@ -155,6 +155,10 @@ interface MapContainerProps {
   showLegendOverlay?: boolean;
   showLogoAndLegendOnMap?: boolean;
   legendOverlayText?: string;
+  legendTextColor?: string; legendTextFont?: string; legendTextSize?: number;
+  legendTextBackground?: string; legendTextBackgroundOpacity?: number;
+  legendTextBorderColor?: string; legendTextBorderOpacity?: number;
+  legendTextRadius?: number; legendTextPadding?: number; legendTextWeight?: string; legendTextAlign?: string;
   showRadarOverlay?: boolean;
   blurMapOnExport?: boolean;
   mapFont?: MapFontFamily;
@@ -267,6 +271,10 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
   showLegendOverlay = true,
   showLogoAndLegendOnMap = true,
   legendOverlayText = '',
+  legendTextColor = '#f8fafc', legendTextFont = 'inter', legendTextSize = 9,
+  legendTextBackground = '#111827', legendTextBackgroundOpacity = 50,
+  legendTextBorderColor = '#ffffff', legendTextBorderOpacity = 25,
+  legendTextRadius = 24, legendTextPadding = 12, legendTextWeight = '700', legendTextAlign = 'center',
   showRadarOverlay = true,
   blurMapOnExport = false,
   mapFont = 'inter',
@@ -5643,6 +5651,7 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
 
   const fontCssValue = getMapFontFamilyCss(mapFont);
   const logoFontCssValue = getMapFontFamilyCss(mapLogoFont as MapFontFamily);
+  const legendTextFontCssValue = getMapFontFamilyCss(legendTextFont as MapFontFamily);
   const hexToRgba = (hex: string, opacity: number) => {
     const normalized = /^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : '111827';
     const red = parseInt(normalized.slice(0, 2), 16);
@@ -5997,11 +6006,18 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
                   ? 'bg-slate-950/50 border-slate-900/30 text-slate-100'
                   : 'bg-white/50 border-white/20 text-slate-950'
               }`}
-              style={{ fontFamily: fontCssValue }}
+              style={{
+                fontFamily: legendTextFontCssValue,
+                color: hexToRgba(legendTextColor, 100),
+                backgroundColor: hexToRgba(legendTextBackground, legendTextBackgroundOpacity),
+                borderColor: hexToRgba(legendTextBorderColor, legendTextBorderOpacity),
+                borderRadius: `${legendTextRadius}px`,
+                padding: `${legendTextPadding}px`,
+              }}
             >
               <p
-                className="tactical-legend-text text-[7.5px] sm:text-[8px] md:text-[9px] font-bold opacity-95 text-center whitespace-normal md:whitespace-nowrap leading-relaxed"
-                style={{ fontFamily: fontCssValue }}
+                className="tactical-legend-text opacity-95 whitespace-normal md:whitespace-nowrap leading-relaxed"
+                style={{ fontFamily: legendTextFontCssValue, color: legendTextColor, fontSize: `${legendTextSize}px`, fontWeight: Number(legendTextWeight), textAlign: legendTextAlign as 'left' | 'center' | 'right' }}
               >
                 {legendOverlayText !== undefined && legendOverlayText !== ''
                   ? legendOverlayText
@@ -6746,17 +6762,17 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
             justify-content: center !important;
           }
           .exporting-map .tactical-legend-wrapper {
-            padding: 10px 20px !important;
-            border-radius: 9999px !important;
+            padding: inherit !important;
+            border-radius: inherit !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
             max-width: 88% !important;
           }
           .exporting-map .tactical-legend-text {
-            font-family: ${fontCssValue} !important;
-            font-size: 12px !important;
-            font-weight: 700 !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
+            font-weight: inherit !important;
             line-height: 1.45 !important;
             white-space: normal !important;
             text-align: center !important;
@@ -6765,7 +6781,7 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           /* On extremely narrow exports, scale text down slightly so it fits on 1-2 lines gracefully */
           @media (max-width: 480px) {
             .exporting-map .tactical-legend-text {
-              font-size: 9px !important;
+              font-size: inherit !important;
               line-height: 1.35 !important;
             }
             .exporting-map .tactical-logo-container {
