@@ -6736,10 +6736,25 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
               font-size: 8px !important;
             }
           }
-          /* Hide logo and legend on mobile screens, but show them when exporting/copying */
+          /* Keep the watermark visible on mobile; only the explicit branding toggle may hide it. */
           @media (max-width: 767px) {
             .tactical-logo-container-outer {
-              display: none !important;
+              display: flex !important;
+              position: absolute !important;
+              top: max(10px, env(safe-area-inset-top)) !important;
+              left: 0 !important;
+              right: 0 !important;
+              z-index: 1000 !important;
+              justify-content: center !important;
+              padding-left: 8px !important;
+              padding-right: 8px !important;
+              visibility: visible !important;
+              opacity: 1 !important;
+            }
+            .tactical-logo-container {
+              max-width: 95vw !important;
+              min-height: 30px !important;
+              padding: 6px 12px !important;
             }
             .exporting-map .tactical-logo-container-outer,
             .exporting-map .tactical-legend-container,
