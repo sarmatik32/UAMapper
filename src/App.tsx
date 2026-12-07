@@ -610,6 +610,21 @@ export default function App() {
     return saved !== null ? saved === 'true' : true;
   });
 
+  const [mapLogoTitle, setMapLogoTitle] = useState(() => localStorage.getItem('uamapper_logo_title') || 'UA Mapper');
+  const [mapLogoSubtitle, setMapLogoSubtitle] = useState(() => localStorage.getItem('uamapper_logo_subtitle') || 'BY @KRRIG_ALERTS');
+  const [mapLogoTitleColor, setMapLogoTitleColor] = useState(() => localStorage.getItem('uamapper_logo_title_color') || '#e1ff00');
+  const [mapLogoSubtitleColor, setMapLogoSubtitleColor] = useState(() => localStorage.getItem('uamapper_logo_subtitle_color') || '#ffffff');
+  const [mapLogoFont, setMapLogoFont] = useState(() => localStorage.getItem('uamapper_logo_font') || 'inter');
+  const [mapLogoTitleSize, setMapLogoTitleSize] = useState(() => Number(localStorage.getItem('uamapper_logo_title_size')) || 18);
+  const [mapLogoSubtitleSize, setMapLogoSubtitleSize] = useState(() => Number(localStorage.getItem('uamapper_logo_subtitle_size')) || 9);
+  const [mapLogoBackground, setMapLogoBackground] = useState(() => localStorage.getItem('uamapper_logo_background') || '#111827');
+  const [mapLogoBackgroundOpacity, setMapLogoBackgroundOpacity] = useState(() => Number(localStorage.getItem('uamapper_logo_background_opacity')) || 50);
+  const [mapLogoBorderColor, setMapLogoBorderColor] = useState(() => localStorage.getItem('uamapper_logo_border_color') || '#ffffff');
+  const [mapLogoBorderOpacity, setMapLogoBorderOpacity] = useState(() => Number(localStorage.getItem('uamapper_logo_border_opacity')) || 25);
+  const [mapLogoRadius, setMapLogoRadius] = useState(() => Number(localStorage.getItem('uamapper_logo_radius')) || 24);
+  const [mapLogoPadding, setMapLogoPadding] = useState(() => Number(localStorage.getItem('uamapper_logo_padding')) || 12);
+  const [mapLogoShowTelegram, setMapLogoShowTelegram] = useState(() => localStorage.getItem('uamapper_logo_show_telegram') !== 'false');
+
   const [legendOverlayText, setLegendOverlayText] = useState<string>(() => {
     const saved = localStorage.getItem('visicom_legend_overlay_text');
     return saved !== null 
@@ -1612,6 +1627,26 @@ export default function App() {
   }, [showLogoAndLegendOnMap]);
 
   useEffect(() => {
+    const values: Record<string, string> = {
+      uamapper_logo_title: mapLogoTitle,
+      uamapper_logo_subtitle: mapLogoSubtitle,
+      uamapper_logo_title_color: mapLogoTitleColor,
+      uamapper_logo_subtitle_color: mapLogoSubtitleColor,
+      uamapper_logo_font: mapLogoFont,
+      uamapper_logo_title_size: String(mapLogoTitleSize),
+      uamapper_logo_subtitle_size: String(mapLogoSubtitleSize),
+      uamapper_logo_background: mapLogoBackground,
+      uamapper_logo_background_opacity: String(mapLogoBackgroundOpacity),
+      uamapper_logo_border_color: mapLogoBorderColor,
+      uamapper_logo_border_opacity: String(mapLogoBorderOpacity),
+      uamapper_logo_radius: String(mapLogoRadius),
+      uamapper_logo_padding: String(mapLogoPadding),
+      uamapper_logo_show_telegram: String(mapLogoShowTelegram),
+    };
+    Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
+  }, [mapLogoTitle, mapLogoSubtitle, mapLogoTitleColor, mapLogoSubtitleColor, mapLogoFont, mapLogoTitleSize, mapLogoSubtitleSize, mapLogoBackground, mapLogoBackgroundOpacity, mapLogoBorderColor, mapLogoBorderOpacity, mapLogoRadius, mapLogoPadding, mapLogoShowTelegram]);
+
+  useEffect(() => {
     localStorage.setItem('visicom_legend_overlay_text', legendOverlayText);
   }, [legendOverlayText]);
 
@@ -1944,6 +1979,20 @@ export default function App() {
           legendOverlayText,
           showLegendOverlay,
           showLogoAndLegendOnMap,
+          mapLogoTitle,
+          mapLogoSubtitle,
+          mapLogoTitleColor,
+          mapLogoSubtitleColor,
+          mapLogoFont,
+          mapLogoTitleSize,
+          mapLogoSubtitleSize,
+          mapLogoBackground,
+          mapLogoBackgroundOpacity,
+          mapLogoBorderColor,
+          mapLogoBorderOpacity,
+          mapLogoRadius,
+          mapLogoPadding,
+          mapLogoShowTelegram,
           showRadarOverlay,
           blurMapOnExport,
           mapFont,
@@ -2246,6 +2295,30 @@ export default function App() {
           setShowLogoAndLegendOnMap(settings.showLogoAndLegendOnMap);
           localStorage.setItem('uamapper_show_logo_and_legend_on_map', String(settings.showLogoAndLegendOnMap));
         }
+        const logoSettings = [
+          ['mapLogoTitle', setMapLogoTitle, 'uamapper_logo_title'],
+          ['mapLogoSubtitle', setMapLogoSubtitle, 'uamapper_logo_subtitle'],
+          ['mapLogoTitleColor', setMapLogoTitleColor, 'uamapper_logo_title_color'],
+          ['mapLogoSubtitleColor', setMapLogoSubtitleColor, 'uamapper_logo_subtitle_color'],
+          ['mapLogoFont', setMapLogoFont, 'uamapper_logo_font'],
+          ['mapLogoTitleSize', setMapLogoTitleSize, 'uamapper_logo_title_size'],
+          ['mapLogoSubtitleSize', setMapLogoSubtitleSize, 'uamapper_logo_subtitle_size'],
+          ['mapLogoBackground', setMapLogoBackground, 'uamapper_logo_background'],
+          ['mapLogoBackgroundOpacity', setMapLogoBackgroundOpacity, 'uamapper_logo_background_opacity'],
+          ['mapLogoBorderColor', setMapLogoBorderColor, 'uamapper_logo_border_color'],
+          ['mapLogoBorderOpacity', setMapLogoBorderOpacity, 'uamapper_logo_border_opacity'],
+          ['mapLogoRadius', setMapLogoRadius, 'uamapper_logo_radius'],
+          ['mapLogoPadding', setMapLogoPadding, 'uamapper_logo_padding'],
+          ['mapLogoShowTelegram', setMapLogoShowTelegram, 'uamapper_logo_show_telegram'],
+        ] as const;
+        logoSettings.forEach(([key, setter, storageKey]) => {
+          const value = settings[key];
+          if (value !== undefined) {
+            const parsed = key === 'mapLogoShowTelegram' ? Boolean(value) : key.endsWith('Size') || key.endsWith('Opacity') || key === 'mapLogoRadius' || key === 'mapLogoPadding' ? Number(value) : String(value);
+            (setter as (next: any) => void)(parsed);
+            localStorage.setItem(storageKey, String(parsed));
+          }
+        });
         if (settings.showRadarOverlay !== undefined) {
           setShowRadarOverlay(settings.showRadarOverlay);
           localStorage.setItem('visicom_show_radar_overlay', String(settings.showRadarOverlay));
@@ -2450,6 +2523,20 @@ export default function App() {
             watermarkSize={watermarkSize}
             watermarkOpacity={watermarkOpacity}
             watermarkRotation={watermarkRotation}
+            mapLogoTitle={mapLogoTitle}
+            mapLogoSubtitle={mapLogoSubtitle}
+            mapLogoTitleColor={mapLogoTitleColor}
+            mapLogoSubtitleColor={mapLogoSubtitleColor}
+            mapLogoFont={mapLogoFont}
+            mapLogoTitleSize={mapLogoTitleSize}
+            mapLogoSubtitleSize={mapLogoSubtitleSize}
+            mapLogoBackground={mapLogoBackground}
+            mapLogoBackgroundOpacity={mapLogoBackgroundOpacity}
+            mapLogoBorderColor={mapLogoBorderColor}
+            mapLogoBorderOpacity={mapLogoBorderOpacity}
+            mapLogoRadius={mapLogoRadius}
+            mapLogoPadding={mapLogoPadding}
+            mapLogoShowTelegram={mapLogoShowTelegram}
             showLegendOverlay={showLegendOverlay}
             showLogoAndLegendOnMap={showLogoAndLegendOnMap}
             legendOverlayText={legendOverlayText}
@@ -2961,6 +3048,34 @@ export default function App() {
               onUpdateWatermarkOpacity={setWatermarkOpacity}
               watermarkRotation={watermarkRotation}
               onUpdateWatermarkRotation={setWatermarkRotation}
+              mapLogoTitle={mapLogoTitle}
+              onUpdateMapLogoTitle={setMapLogoTitle}
+              mapLogoSubtitle={mapLogoSubtitle}
+              onUpdateMapLogoSubtitle={setMapLogoSubtitle}
+              mapLogoTitleColor={mapLogoTitleColor}
+              onUpdateMapLogoTitleColor={setMapLogoTitleColor}
+              mapLogoSubtitleColor={mapLogoSubtitleColor}
+              onUpdateMapLogoSubtitleColor={setMapLogoSubtitleColor}
+              mapLogoFont={mapLogoFont}
+              onUpdateMapLogoFont={setMapLogoFont}
+              mapLogoTitleSize={mapLogoTitleSize}
+              onUpdateMapLogoTitleSize={setMapLogoTitleSize}
+              mapLogoSubtitleSize={mapLogoSubtitleSize}
+              onUpdateMapLogoSubtitleSize={setMapLogoSubtitleSize}
+              mapLogoBackground={mapLogoBackground}
+              onUpdateMapLogoBackground={setMapLogoBackground}
+              mapLogoBackgroundOpacity={mapLogoBackgroundOpacity}
+              onUpdateMapLogoBackgroundOpacity={setMapLogoBackgroundOpacity}
+              mapLogoBorderColor={mapLogoBorderColor}
+              onUpdateMapLogoBorderColor={setMapLogoBorderColor}
+              mapLogoBorderOpacity={mapLogoBorderOpacity}
+              onUpdateMapLogoBorderOpacity={setMapLogoBorderOpacity}
+              mapLogoRadius={mapLogoRadius}
+              onUpdateMapLogoRadius={setMapLogoRadius}
+              mapLogoPadding={mapLogoPadding}
+              onUpdateMapLogoPadding={setMapLogoPadding}
+              mapLogoShowTelegram={mapLogoShowTelegram}
+              onUpdateMapLogoShowTelegram={setMapLogoShowTelegram}
               showLegendOverlay={showLegendOverlay}
               onUpdateShowLegendOverlay={setShowLegendOverlay}
               showLogoAndLegendOnMap={showLogoAndLegendOnMap}
