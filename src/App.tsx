@@ -618,11 +618,23 @@ export default function App() {
   const [mapLogoTitleSize, setMapLogoTitleSize] = useState(() => Number(localStorage.getItem('uamapper_logo_title_size')) || 18);
   const [mapLogoSubtitleSize, setMapLogoSubtitleSize] = useState(() => Number(localStorage.getItem('uamapper_logo_subtitle_size')) || 9);
   const [mapLogoBackground, setMapLogoBackground] = useState(() => localStorage.getItem('uamapper_logo_background') || '#111827');
-  const [mapLogoBackgroundOpacity, setMapLogoBackgroundOpacity] = useState(() => Number(localStorage.getItem('uamapper_logo_background_opacity')) || 50);
+  const [mapLogoBackgroundOpacity, setMapLogoBackgroundOpacity] = useState(() => {
+    const saved = localStorage.getItem('uamapper_logo_background_opacity');
+    return saved !== null ? Math.max(0, Math.min(100, Number(saved))) : 50;
+  });
   const [mapLogoBorderColor, setMapLogoBorderColor] = useState(() => localStorage.getItem('uamapper_logo_border_color') || '#ffffff');
-  const [mapLogoBorderOpacity, setMapLogoBorderOpacity] = useState(() => Number(localStorage.getItem('uamapper_logo_border_opacity')) || 25);
-  const [mapLogoRadius, setMapLogoRadius] = useState(() => Number(localStorage.getItem('uamapper_logo_radius')) || 24);
-  const [mapLogoPadding, setMapLogoPadding] = useState(() => Number(localStorage.getItem('uamapper_logo_padding')) || 12);
+  const [mapLogoBorderOpacity, setMapLogoBorderOpacity] = useState(() => {
+    const saved = localStorage.getItem('uamapper_logo_border_opacity');
+    return saved !== null ? Math.max(0, Math.min(100, Number(saved))) : 25;
+  });
+  const [mapLogoRadius, setMapLogoRadius] = useState(() => {
+    const saved = localStorage.getItem('uamapper_logo_radius');
+    return saved !== null ? Math.max(0, Math.min(40, Number(saved))) : 24;
+  });
+  const [mapLogoPadding, setMapLogoPadding] = useState(() => {
+    const saved = localStorage.getItem('uamapper_logo_padding');
+    return saved !== null ? Math.max(4, Math.min(32, Number(saved))) : 12;
+  });
   const [mapLogoShowTelegram, setMapLogoShowTelegram] = useState(() => localStorage.getItem('uamapper_logo_show_telegram') !== 'false');
 
   const [legendOverlayText, setLegendOverlayText] = useState<string>(() => {
