@@ -92,6 +92,20 @@ interface SidebarProps {
   onUpdateWatermarkOpacity?: (opacity: number) => void;
   watermarkRotation?: number;
   onUpdateWatermarkRotation?: (rotation: number) => void;
+  mapLogoTitle?: string; onUpdateMapLogoTitle?: (value: string) => void;
+  mapLogoSubtitle?: string; onUpdateMapLogoSubtitle?: (value: string) => void;
+  mapLogoTitleColor?: string; onUpdateMapLogoTitleColor?: (value: string) => void;
+  mapLogoSubtitleColor?: string; onUpdateMapLogoSubtitleColor?: (value: string) => void;
+  mapLogoFont?: string; onUpdateMapLogoFont?: (value: string) => void;
+  mapLogoTitleSize?: number; onUpdateMapLogoTitleSize?: (value: number) => void;
+  mapLogoSubtitleSize?: number; onUpdateMapLogoSubtitleSize?: (value: number) => void;
+  mapLogoBackground?: string; onUpdateMapLogoBackground?: (value: string) => void;
+  mapLogoBackgroundOpacity?: number; onUpdateMapLogoBackgroundOpacity?: (value: number) => void;
+  mapLogoBorderColor?: string; onUpdateMapLogoBorderColor?: (value: string) => void;
+  mapLogoBorderOpacity?: number; onUpdateMapLogoBorderOpacity?: (value: number) => void;
+  mapLogoRadius?: number; onUpdateMapLogoRadius?: (value: number) => void;
+  mapLogoPadding?: number; onUpdateMapLogoPadding?: (value: number) => void;
+  mapLogoShowTelegram?: boolean; onUpdateMapLogoShowTelegram?: (value: boolean) => void;
   showLegendOverlay?: boolean;
   onUpdateShowLegendOverlay?: (show: boolean) => void;
   showLogoAndLegendOnMap?: boolean;
@@ -264,6 +278,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onUpdateWatermarkOpacity = (_opacity) => {},
   watermarkRotation,
   onUpdateWatermarkRotation = (_rotation) => {},
+  mapLogoTitle = 'UA Mapper', onUpdateMapLogoTitle = (_value) => {},
+  mapLogoSubtitle = 'BY @KRRIG_ALERTS', onUpdateMapLogoSubtitle = (_value) => {},
+  mapLogoTitleColor = '#e1ff00', onUpdateMapLogoTitleColor = (_value) => {},
+  mapLogoSubtitleColor = '#ffffff', onUpdateMapLogoSubtitleColor = (_value) => {},
+  mapLogoFont = 'inter', onUpdateMapLogoFont = (_value) => {},
+  mapLogoTitleSize = 18, onUpdateMapLogoTitleSize = (_value) => {},
+  mapLogoSubtitleSize = 9, onUpdateMapLogoSubtitleSize = (_value) => {},
+  mapLogoBackground = '#111827', onUpdateMapLogoBackground = (_value) => {},
+  mapLogoBackgroundOpacity = 50, onUpdateMapLogoBackgroundOpacity = (_value) => {},
+  mapLogoBorderColor = '#ffffff', onUpdateMapLogoBorderColor = (_value) => {},
+  mapLogoBorderOpacity = 25, onUpdateMapLogoBorderOpacity = (_value) => {},
+  mapLogoRadius = 24, onUpdateMapLogoRadius = (_value) => {},
+  mapLogoPadding = 12, onUpdateMapLogoPadding = (_value) => {},
+  mapLogoShowTelegram = true, onUpdateMapLogoShowTelegram = (_value) => {},
   showLegendOverlay = true,
   onUpdateShowLegendOverlay = (_show) => {},
   showLogoAndLegendOnMap = true,
