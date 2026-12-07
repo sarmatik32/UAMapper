@@ -644,6 +644,18 @@ export default function App() {
       : 'Ця карта має інформаційний характер, не є офіційним джерелом. Дані які відображені на карті сформовані виключно на основі інформації з каналу @krrig_alerts';
   });
 
+
+  const [legendTextColor, setLegendTextColor] = useState(() => localStorage.getItem('uamapper_legend_text_color') || '#f8fafc');
+  const [legendTextFont, setLegendTextFont] = useState(() => localStorage.getItem('uamapper_legend_text_font') || 'inter');
+  const [legendTextSize, setLegendTextSize] = useState(() => { const v = localStorage.getItem('uamapper_legend_text_size'); return v !== null ? Math.max(6, Math.min(30, Number(v))) : 9; });
+  const [legendTextBackground, setLegendTextBackground] = useState(() => localStorage.getItem('uamapper_legend_text_background') || '#111827');
+  const [legendTextBackgroundOpacity, setLegendTextBackgroundOpacity] = useState(() => { const v = localStorage.getItem('uamapper_legend_text_background_opacity'); return v !== null ? Math.max(0, Math.min(100, Number(v))) : 50; });
+  const [legendTextBorderColor, setLegendTextBorderColor] = useState(() => localStorage.getItem('uamapper_legend_text_border_color') || '#ffffff');
+  const [legendTextBorderOpacity, setLegendTextBorderOpacity] = useState(() => { const v = localStorage.getItem('uamapper_legend_text_border_opacity'); return v !== null ? Math.max(0, Math.min(100, Number(v))) : 25; });
+  const [legendTextRadius, setLegendTextRadius] = useState(() => { const v = localStorage.getItem('uamapper_legend_text_radius'); return v !== null ? Math.max(0, Math.min(40, Number(v))) : 24; });
+  const [legendTextPadding, setLegendTextPadding] = useState(() => { const v = localStorage.getItem('uamapper_legend_text_padding'); return v !== null ? Math.max(0, Math.min(32, Number(v))) : 12; });
+  const [legendTextWeight, setLegendTextWeight] = useState(() => localStorage.getItem('uamapper_legend_text_weight') || '700');
+  const [legendTextAlign, setLegendTextAlign] = useState(() => localStorage.getItem('uamapper_legend_text_align') || 'center');
   const [showRadarOverlay, setShowRadarOverlay] = useState<boolean>(() => {
     const saved = localStorage.getItem('visicom_show_radar_overlay');
     return saved !== null ? saved === 'true' : true;
@@ -1662,6 +1674,19 @@ export default function App() {
     localStorage.setItem('visicom_legend_overlay_text', legendOverlayText);
   }, [legendOverlayText]);
 
+
+  useEffect(() => {
+    const values: Record<string, string> = {
+      uamapper_legend_text_color: legendTextColor, uamapper_legend_text_font: legendTextFont,
+      uamapper_legend_text_size: String(legendTextSize), uamapper_legend_text_background: legendTextBackground,
+      uamapper_legend_text_background_opacity: String(legendTextBackgroundOpacity),
+      uamapper_legend_text_border_color: legendTextBorderColor, uamapper_legend_text_border_opacity: String(legendTextBorderOpacity),
+      uamapper_legend_text_radius: String(legendTextRadius), uamapper_legend_text_padding: String(legendTextPadding),
+      uamapper_legend_text_weight: legendTextWeight, uamapper_legend_text_align: legendTextAlign,
+    };
+    Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
+  }, [legendTextColor, legendTextFont, legendTextSize, legendTextBackground, legendTextBackgroundOpacity, legendTextBorderColor, legendTextBorderOpacity, legendTextRadius, legendTextPadding, legendTextWeight, legendTextAlign]);
+
   useEffect(() => {
     localStorage.setItem('visicom_show_radar_overlay', String(showRadarOverlay));
   }, [showRadarOverlay]);
@@ -1989,6 +2014,8 @@ export default function App() {
           watermarkOpacity,
           watermarkRotation,
           legendOverlayText,
+          legendTextColor, legendTextFont, legendTextSize, legendTextBackground, legendTextBackgroundOpacity,
+          legendTextBorderColor, legendTextBorderOpacity, legendTextRadius, legendTextPadding, legendTextWeight, legendTextAlign,
           showLegendOverlay,
           showLogoAndLegendOnMap,
           mapLogoTitle,
@@ -2299,6 +2326,18 @@ export default function App() {
           setLegendOverlayText(settings.legendOverlayText);
           localStorage.setItem('visicom_legend_overlay_text', settings.legendOverlayText);
         }
+        const legendTextSettings = [
+          ['legendTextColor', setLegendTextColor, 'uamapper_legend_text_color'], ['legendTextFont', setLegendTextFont, 'uamapper_legend_text_font'],
+          ['legendTextSize', setLegendTextSize, 'uamapper_legend_text_size'], ['legendTextBackground', setLegendTextBackground, 'uamapper_legend_text_background'],
+          ['legendTextBackgroundOpacity', setLegendTextBackgroundOpacity, 'uamapper_legend_text_background_opacity'], ['legendTextBorderColor', setLegendTextBorderColor, 'uamapper_legend_text_border_color'],
+          ['legendTextBorderOpacity', setLegendTextBorderOpacity, 'uamapper_legend_text_border_opacity'], ['legendTextRadius', setLegendTextRadius, 'uamapper_legend_text_radius'],
+          ['legendTextPadding', setLegendTextPadding, 'uamapper_legend_text_padding'], ['legendTextWeight', setLegendTextWeight, 'uamapper_legend_text_weight'],
+          ['legendTextAlign', setLegendTextAlign, 'uamapper_legend_text_align'],
+        ] as const;
+        for (const [key, setter, storageKey] of legendTextSettings) {
+          const value = settings[key];
+          if (value !== undefined) { setter(value as never); localStorage.setItem(storageKey, String(value)); }
+        }
         if (settings.showLegendOverlay !== undefined) {
           setShowLegendOverlay(settings.showLegendOverlay);
           localStorage.setItem('visicom_show_legend_overlay', String(settings.showLegendOverlay));
@@ -2551,7 +2590,18 @@ export default function App() {
             mapLogoShowTelegram={mapLogoShowTelegram}
             showLegendOverlay={showLegendOverlay}
             showLogoAndLegendOnMap={showLogoAndLegendOnMap}
-            legendOverlayText={legendOverlayText}
+            legendOverlayText={legendOverlay}
+            legendTextColor={legendTextColor}
+            legendTextFont={legendTextFont}
+            legendTextSize={legendTextSize}
+            legendTextBackground={legendTextBackground}
+            legendTextBackgroundOpacity={legendTextBackgroundOpacity}
+            legendTextBorderColor={legendTextBorderColor}
+            legendTextBorderOpacity={legendTextBorderOpacity}
+            legendTextRadius={legendTextRadius}
+            legendTextPadding={legendTextPadding}
+            legendTextWeight={legendTextWeight}
+            legendTextAlign={legendTextAlign}
             showRadarOverlay={showRadarOverlay}
             blurMapOnExport={blurMapOnExport}
             mapFont={mapFont}
@@ -3094,6 +3144,17 @@ export default function App() {
               onUpdateShowLogoAndLegendOnMap={setShowLogoAndLegendOnMap}
               legendOverlayText={legendOverlayText}
               onUpdateLegendOverlayText={setLegendOverlayText}
+              legendTextColor={legendTextColor} onUpdateLegendTextColor={setLegendTextColor}
+              legendTextFont={legendTextFont} onUpdateLegendTextFont={setLegendTextFont}
+              legendTextSize={legendTextSize} onUpdateLegendTextSize={setLegendTextSize}
+              legendTextBackground={legendTextBackground} onUpdateLegendTextBackground={setLegendTextBackground}
+              legendTextBackgroundOpacity={legendTextBackgroundOpacity} onUpdateLegendTextBackgroundOpacity={setLegendTextBackgroundOpacity}
+              legendTextBorderColor={legendTextBorderColor} onUpdateLegendTextBorderColor={setLegendTextBorderColor}
+              legendTextBorderOpacity={legendTextBorderOpacity} onUpdateLegendTextBorderOpacity={setLegendTextBorderOpacity}
+              legendTextRadius={legendTextRadius} onUpdateLegendTextRadius={setLegendTextRadius}
+              legendTextPadding={legendTextPadding} onUpdateLegendTextPadding={setLegendTextPadding}
+              legendTextWeight={legendTextWeight} onUpdateLegendTextWeight={setLegendTextWeight}
+              legendTextAlign={legendTextAlign} onUpdateLegendTextAlign={setLegendTextAlign}
               showRadarOverlay={showRadarOverlay}
               onUpdateShowRadarOverlay={setShowRadarOverlay}
               blurMapOnExport={blurMapOnExport}
