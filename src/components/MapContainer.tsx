@@ -5534,16 +5534,22 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
     }
   }));
 
-  // Setup dynamic watermark tiling background
+  // Build a safe, repeatable watermark tile for the Leaflet map.
   const watermarkTextFill = theme === 'light' ? '#000000' : '#ffffff';
   const displayWatermarkText = watermarkText || 'UA Mapper';
+  const escapeSvgText = (value: string) => value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 
   let watermarkSvg = '';
   let bgTileWidth = 220;
   let bgTileHeight = 150;
 
   if (watermarkType === 'image' && watermarkImageUrl) {
-    const imgSize = watermarkSize || 48;
+    const imgSize = Math.max(16, watermarkSize || 48);
     bgTileWidth = Math.round(Math.max(60, imgSize * 2.2));
     bgTileHeight = Math.round(Math.max(50, imgSize * 1.8));
     const cx = bgTileWidth / 2;
@@ -5551,26 +5557,26 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
     const ix = (bgTileWidth - imgSize) / 2;
     const iy = (bgTileHeight - imgSize) / 2;
     const rot = watermarkRotation !== undefined ? watermarkRotation : -25;
-    const op = watermarkOpacity !== undefined ? watermarkOpacity : 0.20;
-
-    watermarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bgTileWidth}" height="${bgTileHeight}"><g transform="rotate(${rot} ${cx} ${cy})" opacity="${op}"><image href="${watermarkImageUrl}" xlink:href="${watermarkImageUrl}" width="${imgSize}" height="${imgSize}" x="${ix}" y="${iy}" preserveAspectRatio="xMidYMid meet" /></g></svg>`;
-  } else if (watermarkType === 'image' && !watermarkImageUrl) {
+    const op = Math.min(1, Math.max(0.02, watermarkOpacity ?? 0.20));
+    watermarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bgTileWidth}" height="${bgTileHeight}" viewBox="0 0 ${bgTileWidth} ${bgTileHeight}"><g transform="rotate(${rot} ${cx} ${cy})" opacity="${op}"><image href="${watermarkImageUrl}" xlink:href="${watermarkImageUrl}" width="${imgSize}" height="${imgSize}" x="${ix}" y="${iy}" preserveAspectRatio="xMidYMid meet" /></g></svg>`;
+  } else if (watermarkType === 'image') {
     watermarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="150"></svg>`;
   } else {
-    const txtSize = watermarkSize || 14;
+    const txtSize = Math.max(8, watermarkSize || 14);
     bgTileWidth = Math.round(Math.max(140, (displayWatermarkText.length * txtSize * 0.9) + 40));
     bgTileHeight = Math.round(Math.max(90, txtSize * 8));
     const rot = watermarkRotation !== undefined ? watermarkRotation : -30;
-    const op = watermarkOpacity !== undefined ? watermarkOpacity : 0.10;
+    const op = Math.min(1, Math.max(0.02, watermarkOpacity ?? 0.10));
     const tx = Math.round(bgTileWidth * 0.1);
     const ty = Math.round(bgTileHeight * 0.6);
-
-    watermarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${bgTileWidth}" height="${bgTileHeight}"><text x="${tx}" y="${ty}" fill="${watermarkTextFill}" font-size="${txtSize}" font-family="system-ui, sans-serif" font-weight="900" transform="rotate(${rot} ${tx} ${ty})" opacity="${op}">${displayWatermarkText}</text></svg>`;
+    watermarkSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${bgTileWidth}" height="${bgTileHeight}" viewBox="0 0 ${bgTileWidth} ${bgTileHeight}"><text x="${tx}" y="${ty}" fill="${watermarkTextFill}" font-size="${txtSize}" font-family="system-ui, sans-serif" font-weight="900" transform="rotate(${rot} ${tx} ${ty})" opacity="${op}">${escapeSvgText(displayWatermarkText)}</text></svg>`;
   }
 
-  const watermarkUrl = `url("data:image/svg+xml;utf8,${encodeURIComponent(watermarkSvg)}")`;
+  const watermarkUrl = `url("data:image/svg+xml;charset=UTF-8,${encodeURIComponent(watermarkSvg)}")`;
 
-  // Keep the tiled watermark inside Leaflet's pane stack, below settlement labels.
+  // Leaflet panes have no intrinsic size when their children are absolutely positioned.
+  // Explicitly size the pane and watermark to the current map viewport so the repeated
+  // background has a real painting area on desktop and mobile.
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !isMapReady) return;
@@ -5578,22 +5584,43 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
     let pane = map.getPane('watermarkPane');
     if (!pane) pane = map.createPane('watermarkPane');
     pane.style.zIndex = '630';
+    pane.style.position = 'absolute';
+    pane.style.left = '0';
+    pane.style.top = '0';
     pane.style.pointerEvents = 'none';
+    pane.style.overflow = 'hidden';
 
     let watermark = watermarkElementRef.current;
     if (!watermark || watermark.parentElement !== pane) {
       watermark = document.createElement('div');
       watermark.className = 'uamapper-map-watermark';
       watermark.style.position = 'absolute';
-      watermark.style.inset = '0';
+      watermark.style.left = '0';
+      watermark.style.top = '0';
       watermark.style.pointerEvents = 'none';
       watermark.style.backgroundRepeat = 'repeat';
+      watermark.style.backgroundPosition = '0 0';
+      watermark.style.backgroundOrigin = 'padding-box';
       pane.appendChild(watermark);
       watermarkElementRef.current = watermark;
     }
 
+    const syncWatermarkSize = () => {
+      const size = map.getSize();
+      pane!.style.width = `${size.x}px`;
+      pane!.style.height = `${size.y}px`;
+      watermark!.style.width = `${size.x}px`;
+      watermark!.style.height = `${size.y}px`;
+    };
+
+    syncWatermarkSize();
     watermark.style.backgroundImage = watermarkUrl;
     watermark.style.backgroundSize = `${bgTileWidth}px ${bgTileHeight}px`;
+    map.on('resize', syncWatermarkSize);
+
+    return () => {
+      map.off('resize', syncWatermarkSize);
+    };
   }, [isMapReady, watermarkUrl, bgTileWidth, bgTileHeight]);
 
   const fontCssValue = getMapFontFamilyCss(mapFont);
