@@ -2590,7 +2590,7 @@ export default function App() {
             mapLogoShowTelegram={mapLogoShowTelegram}
             showLegendOverlay={showLegendOverlay}
             showLogoAndLegendOnMap={showLogoAndLegendOnMap}
-            legendOverlayText={legendOverlay}
+            legendOverlayText={legendOverlayText}
             legendTextColor={legendTextColor}
             legendTextFont={legendTextFont}
             legendTextSize={legendTextSize}
