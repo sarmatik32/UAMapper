@@ -112,6 +112,17 @@ interface SidebarProps {
   onUpdateShowLogoAndLegendOnMap?: (show: boolean) => void;
   legendOverlayText?: string;
   onUpdateLegendOverlayText?: (text: string) => void;
+  legendTextColor?: string; onUpdateLegendTextColor?: (value: string) => void;
+  legendTextFont?: string; onUpdateLegendTextFont?: (value: string) => void;
+  legendTextSize?: number; onUpdateLegendTextSize?: (value: number) => void;
+  legendTextBackground?: string; onUpdateLegendTextBackground?: (value: string) => void;
+  legendTextBackgroundOpacity?: number; onUpdateLegendTextBackgroundOpacity?: (value: number) => void;
+  legendTextBorderColor?: string; onUpdateLegendTextBorderColor?: (value: string) => void;
+  legendTextBorderOpacity?: number; onUpdateLegendTextBorderOpacity?: (value: number) => void;
+  legendTextRadius?: number; onUpdateLegendTextRadius?: (value: number) => void;
+  legendTextPadding?: number; onUpdateLegendTextPadding?: (value: number) => void;
+  legendTextWeight?: string; onUpdateLegendTextWeight?: (value: string) => void;
+  legendTextAlign?: string; onUpdateLegendTextAlign?: (value: string) => void;
   showRadarOverlay?: boolean;
   onUpdateShowRadarOverlay?: (show: boolean) => void;
   blurMapOnExport?: boolean;
@@ -298,6 +309,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onUpdateShowLogoAndLegendOnMap = (_show) => {},
   legendOverlayText = '',
   onUpdateLegendOverlayText = (_text) => {},
+  legendTextColor = '#f8fafc', onUpdateLegendTextColor = (_value) => {},
+  legendTextFont = 'inter', onUpdateLegendTextFont = (_value) => {},
+  legendTextSize = 9, onUpdateLegendTextSize = (_value) => {},
+  legendTextBackground = '#111827', onUpdateLegendTextBackground = (_value) => {},
+  legendTextBackgroundOpacity = 50, onUpdateLegendTextBackgroundOpacity = (_value) => {},
+  legendTextBorderColor = '#ffffff', onUpdateLegendTextBorderColor = (_value) => {},
+  legendTextBorderOpacity = 25, onUpdateLegendTextBorderOpacity = (_value) => {},
+  legendTextRadius = 24, onUpdateLegendTextRadius = (_value) => {},
+  legendTextPadding = 12, onUpdateLegendTextPadding = (_value) => {},
+  legendTextWeight = '700', onUpdateLegendTextWeight = (_value) => {},
+  legendTextAlign = 'center', onUpdateLegendTextAlign = (_value) => {},
   showRadarOverlay = true,
   onUpdateShowRadarOverlay = (_show) => {},
   blurMapOnExport = false,
@@ -5688,6 +5710,72 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         : 'bg-[#181d28] border-white/5 text-slate-200 placeholder-slate-600'
                     }`}
                   />
+
+                  <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-black/20 p-3 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{isUa ? 'Оформлення тексту на карті' : 'Map text appearance'}</span>
+                      <button type="button" onClick={() => {
+                        onUpdateLegendTextColor('#f8fafc'); onUpdateLegendTextFont('inter'); onUpdateLegendTextSize(9);
+                        onUpdateLegendTextBackground('#111827'); onUpdateLegendTextBackgroundOpacity(50);
+                        onUpdateLegendTextBorderColor('#ffffff'); onUpdateLegendTextBorderOpacity(25);
+                        onUpdateLegendTextRadius(24); onUpdateLegendTextPadding(12); onUpdateLegendTextWeight('700'); onUpdateLegendTextAlign('center');
+                      }} className="text-[9px] font-bold text-blue-500 hover:text-blue-400">{isUa ? 'Скинути стиль' : 'Reset style'}</button>
+                    </div>
+                    <div className="rounded-xl border p-3 text-xs leading-relaxed shadow-lg"
+                      style={{
+                        color: legendTextColor, fontFamily: MAP_FONT_CONFIGS.find((font) => font.id === legendTextFont)?.fontFamily || MAP_FONT_CONFIGS[0].fontFamily,
+                        fontSize: legendTextSize, fontWeight: Number(legendTextWeight), textAlign: legendTextAlign as 'left' | 'center' | 'right',
+                        backgroundColor: legendTextBackground, backgroundImage: `linear-gradient(rgba(0,0,0,${1 - legendTextBackgroundOpacity / 100}), rgba(0,0,0,${1 - legendTextBackgroundOpacity / 100}))`,
+                        borderColor: legendTextBorderColor, borderWidth: 1, borderStyle: 'solid', borderRadius: legendTextRadius, padding: legendTextPadding,
+                      }}>
+                      {legendOverlayText || (isUa ? 'Ця карта має інформаційний характер, не є офіційним джерелом. Дані які відображені на карті сформовані виключно на основі інформації з каналу @krrig_alerts' : 'This map is for informational purposes only and is not an official source.')}
+                    </div>
+                    <label className="block space-y-1">
+                      <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Шрифт' : 'Font family'}</span>
+                      <select value={legendTextFont} onChange={(e) => onUpdateLegendTextFont(e.target.value)} className="w-full border px-3 py-2 rounded-lg text-xs bg-white dark:bg-[#181d28] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200">
+                        {MAP_FONT_CONFIGS.map((font) => <option key={font.id} value={font.id}>{font.name}</option>)}
+                      </select>
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        [isUa ? 'Колір тексту' : 'Text color', legendTextColor, onUpdateLegendTextColor],
+                        [isUa ? 'Колір фону' : 'Background color', legendTextBackground, onUpdateLegendTextBackground],
+                        [isUa ? 'Колір рамки' : 'Border color', legendTextBorderColor, onUpdateLegendTextBorderColor],
+                      ].map(([label, value, update]) => (
+                        <label key={String(label)} className="space-y-1 min-w-0">
+                          <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+                          <div className="flex items-center gap-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181d28] p-1.5">
+                            <input type="color" value={String(value)} onChange={(e) => (update as (v: string) => void)(e.target.value)} className="w-7 h-7 border-0 bg-transparent cursor-pointer" />
+                            <span className="text-[8px] font-mono text-slate-500 truncate">{String(value)}</span>
+                          </div>
+                        </label>
+                      ))}
+                      <label className="space-y-1">
+                        <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Насиченість' : 'Font weight'}</span>
+                        <select value={legendTextWeight} onChange={(e) => onUpdateLegendTextWeight(e.target.value)} className="w-full h-10 border px-2 rounded-lg text-xs bg-white dark:bg-[#181d28] border-slate-200 dark:border-white/10">
+                          <option value="400">{isUa ? 'Звичайний' : 'Regular'}</option><option value="500">{isUa ? 'Середній' : 'Medium'}</option><option value="600">{isUa ? 'Напівжирний' : 'Semibold'}</option><option value="700">{isUa ? 'Жирний' : 'Bold'}</option><option value="800">{isUa ? 'Дуже жирний' : 'Extra bold'}</option>
+                        </select>
+                      </label>
+                      <label className="space-y-1">
+                        <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Вирівнювання' : 'Text alignment'}</span>
+                        <select value={legendTextAlign} onChange={(e) => onUpdateLegendTextAlign(e.target.value)} className="w-full h-10 border px-2 rounded-lg text-xs bg-white dark:bg-[#181d28] border-slate-200 dark:border-white/10">
+                          <option value="left">{isUa ? 'Ліворуч' : 'Left'}</option><option value="center">{isUa ? 'По центру' : 'Center'}</option><option value="right">{isUa ? 'Праворуч' : 'Right'}</option>
+                        </select>
+                      </label>
+                    </div>
+                    {([
+                      ['size', isUa ? 'Розмір тексту' : 'Text size', legendTextSize, onUpdateLegendTextSize, 6, 30, 'px'],
+                      ['bg', isUa ? 'Прозорість фону' : 'Background opacity', legendTextBackgroundOpacity, onUpdateLegendTextBackgroundOpacity, 0, 100, '%'],
+                      ['border', isUa ? 'Прозорість рамки' : 'Border opacity', legendTextBorderOpacity, onUpdateLegendTextBorderOpacity, 0, 100, '%'],
+                      ['radius', isUa ? 'Заокруглення' : 'Corner radius', legendTextRadius, onUpdateLegendTextRadius, 0, 40, 'px'],
+                      ['padding', isUa ? 'Внутрішні відступи' : 'Inner padding', legendTextPadding, onUpdateLegendTextPadding, 0, 32, 'px'],
+                    ] as const).map(([id, label, value, update, min, max, unit]) => (
+                      <label key={id} className="block space-y-1">
+                        <span className="flex justify-between text-[9px] font-semibold text-slate-500 dark:text-slate-400"><span>{label}</span><span className="font-mono">{value}{unit}</span></span>
+                        <input type="range" min={min} max={max} step="1" value={value} onChange={(e) => update(Number(e.target.value))} className="w-full accent-blue-500 h-1.5 bg-slate-200 dark:bg-white/10 rounded-lg cursor-pointer" />
+                      </label>
+                    ))}
+                  </div>
                   <button
                     onClick={() => onUpdateLegendOverlayText('')}
                     className="text-[9px] font-bold text-blue-500 hover:text-blue-400 transition-colors uppercase tracking-wider block"
