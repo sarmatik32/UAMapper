@@ -5574,52 +5574,42 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
 
   const watermarkUrl = `url("data:image/svg+xml;charset=UTF-8,${encodeURIComponent(watermarkSvg)}")`;
 
-  // Leaflet panes have no intrinsic size when their children are absolutely positioned.
-  // Explicitly size the pane and watermark to the current map viewport so the repeated
-  // background has a real painting area on desktop and mobile.
+  // Render the watermark as a viewport overlay directly inside the Leaflet
+  // container, not inside a Leaflet pane. Leaflet translates its map panes while
+  // panning; a direct child remains fixed to the visible map viewport.
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !isMapReady) return;
 
-    let pane = map.getPane('watermarkPane');
-    if (!pane) pane = map.createPane('watermarkPane');
-    pane.style.zIndex = '630';
-    pane.style.position = 'absolute';
-    pane.style.left = '0';
-    pane.style.top = '0';
-    pane.style.pointerEvents = 'none';
-    pane.style.overflow = 'hidden';
-
+    const mapElement = map.getContainer();
     let watermark = watermarkElementRef.current;
-    if (!watermark || watermark.parentElement !== pane) {
+
+    if (!watermark || watermark.parentElement !== mapElement) {
       watermark = document.createElement('div');
       watermark.className = 'uamapper-map-watermark';
+      watermark.setAttribute('aria-hidden', 'true');
       watermark.style.position = 'absolute';
-      watermark.style.left = '0';
-      watermark.style.top = '0';
+      watermark.style.inset = '0';
+      watermark.style.width = '100%';
+      watermark.style.height = '100%';
       watermark.style.pointerEvents = 'none';
+      watermark.style.zIndex = '450';
       watermark.style.backgroundRepeat = 'repeat';
       watermark.style.backgroundPosition = '0 0';
       watermark.style.backgroundOrigin = 'padding-box';
-      pane.appendChild(watermark);
+      watermark.style.overflow = 'hidden';
+      mapElement.appendChild(watermark);
       watermarkElementRef.current = watermark;
     }
 
-    const syncWatermarkSize = () => {
-      const size = map.getSize();
-      pane!.style.width = `${size.x}px`;
-      pane!.style.height = `${size.y}px`;
-      watermark!.style.width = `${size.x}px`;
-      watermark!.style.height = `${size.y}px`;
-    };
-
-    syncWatermarkSize();
     watermark.style.backgroundImage = watermarkUrl;
     watermark.style.backgroundSize = `${bgTileWidth}px ${bgTileHeight}px`;
-    map.on('resize', syncWatermarkSize);
 
     return () => {
-      map.off('resize', syncWatermarkSize);
+      if (watermarkElementRef.current === watermark && watermark?.parentElement === mapElement) {
+        mapElement.removeChild(watermark);
+        watermarkElementRef.current = null;
+      }
     };
   }, [isMapReady, watermarkUrl, bgTileWidth, bgTileHeight]);
 
