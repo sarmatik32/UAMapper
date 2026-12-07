@@ -138,6 +138,20 @@ interface MapContainerProps {
   watermarkSize?: number;
   watermarkOpacity?: number;
   watermarkRotation?: number;
+  mapLogoTitle?: string;
+  mapLogoSubtitle?: string;
+  mapLogoTitleColor?: string;
+  mapLogoSubtitleColor?: string;
+  mapLogoFont?: string;
+  mapLogoTitleSize?: number;
+  mapLogoSubtitleSize?: number;
+  mapLogoBackground?: string;
+  mapLogoBackgroundOpacity?: number;
+  mapLogoBorderColor?: string;
+  mapLogoBorderOpacity?: number;
+  mapLogoRadius?: number;
+  mapLogoPadding?: number;
+  mapLogoShowTelegram?: boolean;
   showLegendOverlay?: boolean;
   showLogoAndLegendOnMap?: boolean;
   legendOverlayText?: string;
@@ -236,6 +250,20 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
   watermarkSize,
   watermarkOpacity,
   watermarkRotation,
+  mapLogoTitle = 'UA Mapper',
+  mapLogoSubtitle = 'BY @KRRIG_ALERTS',
+  mapLogoTitleColor = '#e1ff00',
+  mapLogoSubtitleColor = '#ffffff',
+  mapLogoFont = 'inter',
+  mapLogoTitleSize = 18,
+  mapLogoSubtitleSize = 9,
+  mapLogoBackground = '#111827',
+  mapLogoBackgroundOpacity = 50,
+  mapLogoBorderColor = '#ffffff',
+  mapLogoBorderOpacity = 25,
+  mapLogoRadius = 24,
+  mapLogoPadding = 12,
+  mapLogoShowTelegram = true,
   showLegendOverlay = true,
   showLogoAndLegendOnMap = true,
   legendOverlayText = '',
