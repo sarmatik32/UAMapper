@@ -5642,6 +5642,14 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
   }, [isMapReady, watermarkUrl, bgTileWidth, bgTileHeight]);
 
   const fontCssValue = getMapFontFamilyCss(mapFont);
+  const logoFontCssValue = getMapFontFamilyCss(mapLogoFont as MapFontFamily);
+  const hexToRgba = (hex: string, opacity: number) => {
+    const normalized = /^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : '111827';
+    const red = parseInt(normalized.slice(0, 2), 16);
+    const green = parseInt(normalized.slice(2, 4), 16);
+    const blue = parseInt(normalized.slice(4, 6), 16);
+    return `rgba(${red}, ${green}, ${blue}, ${Math.max(0, Math.min(100, opacity)) / 100})`;
+  };
 
   return (
     <div className="relative w-full h-full" style={{ '--map-font-family': fontCssValue } as React.CSSProperties}>
@@ -6515,32 +6523,30 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
         {/* Watermark branding overlay for Кривий Ріг Alerts and @krrig_alerts - NOT blurred, background/border 50% transparent */}
 
         <div className="tactical-logo-container-outer absolute top-4 left-0 right-0 z-20 pointer-events-none select-none flex justify-center">
-          <div 
-            className={`tactical-logo-container px-4 py-1.5 rounded-full border flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2 shadow-2xl transition-all max-w-[95vw] ${
-              theme === 'light' 
-                ? 'bg-slate-950/50 border-slate-900/30' 
-                : 'bg-white/50 border-white/20'
-            }`}
-            style={{ fontFamily: fontCssValue }}
+          <div
+            className="tactical-logo-container border flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2 shadow-2xl transition-all max-w-[95vw]"
+            style={{
+              fontFamily: logoFontCssValue,
+              backgroundColor: hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity),
+              borderColor: hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity),
+              borderRadius: `${mapLogoRadius}px`,
+              padding: `6px ${mapLogoPadding}px`,
+            }}
           >
-            <span 
-              className="tactical-logo-title font-bold tracking-tight text-[15.5px] sm:text-[18.5px] leading-none flex items-center"
-              style={{ color: theme === 'light' ? 'rgb(225, 255, 0)' : 'rgb(255, 0, 0)', fontFamily: fontCssValue }}
+            <span
+              className="tactical-logo-title font-bold tracking-tight leading-none flex items-center whitespace-nowrap"
+              style={{ color: mapLogoTitleColor, fontFamily: logoFontCssValue, fontSize: `${mapLogoTitleSize}px` }}
             >
-              UA Mapper
+              {mapLogoTitle}
             </span>
-            <span className={`inline-block w-[1px] h-3.5 mx-0.5 sm:mx-1 self-center ${
-              theme === 'light' ? 'bg-white/20' : 'bg-slate-950/20'
-            }`} />
-            <span 
-              className={`tactical-logo-author font-bold tracking-wider uppercase leading-none flex items-center text-[8.5px] sm:text-[9.5px] ${
-                theme === 'light' ? 'text-white' : 'text-slate-950'
-              }`}
-              style={{ fontFamily: fontCssValue }}
+            {mapLogoSubtitle && <span className="inline-block w-px h-3.5 mx-0.5 sm:mx-1 self-center" style={{ backgroundColor: hexToRgba(mapLogoSubtitleColor, 30) }} />}
+            {mapLogoSubtitle && <span
+              className="tactical-logo-author font-bold tracking-wider uppercase leading-none flex items-center whitespace-nowrap"
+              style={{ color: mapLogoSubtitleColor, fontFamily: logoFontCssValue, fontSize: `${mapLogoSubtitleSize}px` }}
             >
-              BY @KRRIG_ALERTS
-            </span>
-            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 flex-shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {mapLogoSubtitle}
+            </span>}
+            {mapLogoShowTelegram && <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 flex-shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="telegram-watermark-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#2AABEE" />
@@ -6549,7 +6555,7 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
               </defs>
               <circle cx="14" cy="14" r="13" fill="url(#telegram-watermark-gradient)" />
               <path d="M10.8 14.9L10.5 19.1C10.9 19.1 11.1 18.9 11.3 18.7L13.2 16.9L17.2 19.8C17.9 20.2 18.4 20.0 18.6 19.2L21.2 6.9C21.4 6.0 20.8 5.6 20.2 5.9L4.8 11.8C3.9 12.2 3.9 12.7 4.7 13.0L8.6 14.2L17.6 8.5C18.0 8.2 18.4 8.4 18.1 8.7L10.8 14.9Z" fill="white" />
-            </svg>
+            </svg>}
           </div>
         </div>
 
