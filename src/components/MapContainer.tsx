@@ -6527,6 +6527,7 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
             className="tactical-logo-container border flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2 shadow-2xl transition-all max-w-[95vw]"
             style={{
               fontFamily: logoFontCssValue,
+              '--uamapper-logo-font': logoFontCssValue,
               backgroundColor: hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity),
               borderColor: hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity),
               borderRadius: `${mapLogoRadius}px`,
@@ -6693,6 +6694,10 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           #map-legend-widget-container * {
             font-family: ${fontCssValue} !important;
           }
+          .tactical-logo-container .tactical-logo-title,
+          .tactical-logo-container .tactical-logo-author {
+            font-family: var(--uamapper-logo-font) !important;
+          }
 
           /* Hide logo and legend on live map when toggle is switched off */
           .hide-map-branding .tactical-logo-container-outer,
@@ -6723,15 +6728,9 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
             flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: center !important;
-            padding: 8px 18px !important;
             gap: 10px !important;
             white-space: nowrap !important;
             max-width: 90% !important;
-          }
-          .exporting-map .tactical-logo-title,
-          .exporting-map .tactical-logo-author {
-            font-family: inherit !important;
-            font-size: inherit !important;
           }
           .exporting-map .tactical-logo-container svg {
             width: 15px !important;
@@ -6770,14 +6769,7 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
               line-height: 1.35 !important;
             }
             .exporting-map .tactical-logo-container {
-              padding: 6px 14px !important;
               gap: 8px !important;
-            }
-            .exporting-map .tactical-logo-title {
-              font-size: 15px !important;
-            }
-            .exporting-map .tactical-logo-author {
-              font-size: 8px !important;
             }
           }
           /* Keep the watermark visible on mobile; only the explicit branding toggle may hide it. */
