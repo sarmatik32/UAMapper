@@ -6762,26 +6762,19 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
             justify-content: center !important;
           }
           .exporting-map .tactical-legend-wrapper {
-            padding: inherit !important;
-            border-radius: inherit !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
             max-width: 88% !important;
           }
           .exporting-map .tactical-legend-text {
-            font-family: inherit !important;
-            font-size: inherit !important;
-            font-weight: inherit !important;
             line-height: 1.45 !important;
             white-space: normal !important;
-            text-align: center !important;
             max-width: 100% !important;
           }
-          /* On extremely narrow exports, scale text down slightly so it fits on 1-2 lines gracefully */
+          /* Preserve the configured font size and typography on narrow exports. */
           @media (max-width: 480px) {
             .exporting-map .tactical-legend-text {
-              font-size: inherit !important;
               line-height: 1.35 !important;
             }
             .exporting-map .tactical-logo-container {
