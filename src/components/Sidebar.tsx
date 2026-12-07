@@ -3664,7 +3664,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <input
                         type="range"
                         min="8"
-                        max="36"
+                        max="250"
                         step="1"
                         value={watermarkSize || 14}
                         onChange={(e) => onUpdateWatermarkSize(Number(e.target.value))}
@@ -3771,8 +3771,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <input
                         type="range"
                         min="16"
-                        max="160"
-                        step="2"
+                        max="250"
+                        step="1"
                         value={watermarkSize || 48}
                         onChange={(e) => onUpdateWatermarkSize(Number(e.target.value))}
                         className="w-full accent-blue-500 h-1.5 bg-slate-200 dark:bg-white/10 rounded-lg cursor-pointer"
