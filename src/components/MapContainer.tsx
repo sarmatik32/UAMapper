@@ -6574,8 +6574,6 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           #map-stage-wrapper *,
           .tactical-logo-container,
           .tactical-logo-container *,
-          .tactical-logo-title,
-          .tactical-logo-author,
           .tactical-legend-container,
           .tactical-legend-container *,
           .tactical-legend-wrapper,
@@ -6689,8 +6687,6 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
             line-height: 1 !important;
           }
           /* Live map font rules for logo, legend, and conventional signs widget */
-          .tactical-logo-title,
-          .tactical-logo-author,
           .tactical-legend-text,
           .tactical-legend-wrapper,
           #map-legend-widget-container,
@@ -6732,13 +6728,10 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
             white-space: nowrap !important;
             max-width: 90% !important;
           }
-          .exporting-map .tactical-logo-title {
-            font-family: ${fontCssValue} !important;
-            font-size: 18.5px !important;
-          }
+          .exporting-map .tactical-logo-title,
           .exporting-map .tactical-logo-author {
-            font-family: ${fontCssValue} !important;
-            font-size: 9.5px !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
           }
           .exporting-map .tactical-logo-container svg {
             width: 15px !important;
