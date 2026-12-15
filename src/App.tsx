@@ -9,7 +9,6 @@ import { TelegramExportModal } from './components/TelegramExportModal';
 import { AirAlertsPanel } from './components/AirAlertsPanel';
 import { LiveModeToggle } from './components/LiveModeToggle';
 import { LiveMessagesFeed } from './components/LiveMessagesFeed';
-import { WarningMapMode } from './components/WarningMapMode';
 import { fetchActiveAlerts } from './utils/alertsService';
 import { fetchNeptunThreats, fetchNeptunMessages } from './utils/neptunService';
 import { migrateLiveIconMapping } from './utils/liveIconConfig';
@@ -227,7 +226,6 @@ export function getDefaultIconName(iconType: string, language: Language): string
 
 export default function App() {
   const mapRef = useRef<MapContainerRef | null>(null);
-  const [isWarningMapOpen, setIsWarningMapOpen] = useState(false);
   const [clearAllTrigger, setClearAllTrigger] = useState<number>(0);
 
   const [customIconTitles, setCustomIconTitles] = useState<Record<string, string>>(() => {
@@ -2540,17 +2538,6 @@ export default function App() {
     <div className={`fixed inset-0 w-full h-full overflow-hidden flex flex-col font-sans transition-colors duration-300 ${
       theme === 'light' ? 'bg-slate-50 text-slate-800' : 'bg-slate-950 text-slate-200'
     }`}>
-      <button
-        type="button"
-        onClick={() => setIsWarningMapOpen(true)}
-        className="fixed right-3 top-3 z-[1000] inline-flex min-h-10 items-center gap-2 rounded-xl border border-amber-400/30 bg-slate-950/90 px-3 text-xs font-bold text-amber-200 shadow-xl backdrop-blur transition hover:bg-slate-900 sm:right-4 sm:top-4 sm:min-h-11 sm:px-4 sm:text-sm"
-        aria-label="Відкрити WarningMap"
-      >
-        <span aria-hidden="true">⚠</span>
-        <span>WarningMap</span>
-      </button>
-      {isWarningMapOpen && <WarningMapMode onClose={() => setIsWarningMapOpen(false)} />}
-
       
       {/* Ambient background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
