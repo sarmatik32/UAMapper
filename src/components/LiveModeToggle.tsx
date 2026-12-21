@@ -61,7 +61,14 @@ export const LiveModeToggle: React.FC<LiveModeToggleProps> = ({
         <span className="tracking-wider uppercase text-[11px] font-black">LIVE</span>
 
         {isLiveMode && (
-          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full font-black bg-white/20 text-white">
+          <span
+            className={`w-8 h-8 rounded-xl flex items-center justify-center p-1 shrink-0 border font-mono text-[11px] font-black tabular-nums backdrop-blur-xl ${
+              theme === 'light'
+                ? 'bg-white/25 border-white/45 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_2px_8px_rgba(15,23,42,0.08)]'
+                : 'bg-slate-950/30 border-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+            }`}
+            aria-label={isUa ? `Кількість цілей: ${threatsCount}` : `Targets count: ${threatsCount}`}
+          >
             {threatsCount}
           </span>
         )}
