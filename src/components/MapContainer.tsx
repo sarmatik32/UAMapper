@@ -159,6 +159,8 @@ interface MapContainerProps {
   legendTextBackground?: string; legendTextBackgroundOpacity?: number;
   legendTextBorderColor?: string; legendTextBorderOpacity?: number;
   legendTextRadius?: number; legendTextPadding?: number; legendTextWeight?: string; legendTextAlign?: string;
+  targetCountTextColor?: string; targetCountBackground?: string; targetCountBackgroundOpacity?: number;
+  targetCountBorderColor?: string; targetCountBorderOpacity?: number; targetCountRadius?: number; targetCountPadding?: number;
   showRadarOverlay?: boolean;
   blurMapOnExport?: boolean;
   mapFont?: MapFontFamily;
@@ -275,6 +277,8 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
   legendTextBackground = '#111827', legendTextBackgroundOpacity = 50,
   legendTextBorderColor = '#ffffff', legendTextBorderOpacity = 25,
   legendTextRadius = 24, legendTextPadding = 12, legendTextWeight = '700', legendTextAlign = 'center',
+  targetCountTextColor = '#e1ff00', targetCountBackground = '#111827', targetCountBackgroundOpacity = 50,
+  targetCountBorderColor = '#ffffff', targetCountBorderOpacity = 25, targetCountRadius = 24, targetCountPadding = 12,
   showRadarOverlay = true,
   blurMapOnExport = false,
   mapFont = 'inter',
@@ -5667,12 +5671,6 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
         className={`relative w-full h-full overflow-hidden ${theme === 'light' ? 'bg-slate-50' : 'bg-slate-950'} ${!showLogoAndLegendOnMap ? 'hide-map-branding' : ''}`} 
         style={{
           fontFamily: fontCssValue,
-          '--uamapper-logo-bg': hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity),
-          '--uamapper-logo-border': hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity),
-          '--uamapper-logo-radius': `${mapLogoRadius}px`,
-          '--uamapper-logo-padding': `${mapLogoPadding}px`,
-          '--uamapper-logo-title-color': mapLogoTitleColor,
-          '--uamapper-logo-subtitle-color': mapLogoSubtitleColor,
         } as React.CSSProperties}
       >
         {/* Actual Map Container */}
@@ -6042,7 +6040,14 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
                     ? 'bg-slate-950/50 border-slate-900/30 text-slate-100'
                     : 'bg-white/50 border-white/20 text-slate-950'
                 }`}
-                style={{ fontFamily: fontCssValue }}
+                style={{
+                  fontFamily: fontCssValue,
+                  backgroundColor: hexToRgba(legendTextBackground, legendTextBackgroundOpacity),
+                  borderColor: hexToRgba(legendTextBorderColor, legendTextBorderOpacity),
+                  borderRadius: `${legendTextRadius}px`,
+                  padding: `${legendTextPadding}px`,
+                  color: legendTextColor,
+                }}
               >
                 <div className="flex flex-row flex-wrap items-center justify-center gap-2 w-full">
                   {mapLegendConfig.items.filter((item) => item.visible !== false).map((item) => {
@@ -6079,7 +6084,20 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
                           )}
                         </div>
                         <span className="text-[8px] sm:text-[9px] font-bold whitespace-nowrap">{item.name}</span>
-                        {item.countText && <span className="text-[8px] sm:text-[9px] font-black whitespace-nowrap opacity-90">{item.countText}</span>}
+                        {item.countText && (
+                          <span
+                            className="tactical-target-count-badge text-[8px] sm:text-[9px] font-black whitespace-nowrap border"
+                            style={{
+                              color: targetCountTextColor,
+                              backgroundColor: hexToRgba(targetCountBackground, targetCountBackgroundOpacity),
+                              borderColor: hexToRgba(targetCountBorderColor, targetCountBorderOpacity),
+                              borderRadius: `${targetCountRadius}px`,
+                              padding: `3px ${targetCountPadding}px`,
+                            }}
+                          >
+                            {item.countText}
+                          </span>
+                        )}
                       </div>
                     );
                   })}
@@ -6737,37 +6755,6 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           }
 
           /* Custom overrides during image export on all screen sizes to keep layout pristine */
-          /* Exported legend and target plaques use the exact configured logo capsule style. */
-          .exporting-map .tactical-legend-wrapper,
-          .exporting-map .tactical-map-signs-strip {
-            background: var(--uamapper-logo-bg) !important;
-            border-color: var(--uamapper-logo-border) !important;
-            border-radius: var(--uamapper-logo-radius) !important;
-            color: var(--uamapper-logo-title-color) !important;
-          }
-          .exporting-map .tactical-legend-wrapper {
-            padding: var(--uamapper-logo-padding) !important;
-          }
-          .exporting-map .tactical-legend-text,
-          .exporting-map .tactical-map-signs-strip,
-          .exporting-map .tactical-map-signs-strip * {
-            color: var(--uamapper-logo-title-color) !important;
-          }
-          .exporting-map .tactical-map-signs-strip {
-            padding: var(--uamapper-logo-padding) !important;
-          }
-          .exporting-map .tactical-map-signs-strip > div > div {
-            background: var(--uamapper-logo-bg) !important;
-            border-color: var(--uamapper-logo-border) !important;
-            border-radius: var(--uamapper-logo-radius) !important;
-          }
-          .exporting-map [aria-label^="Кількість цілей"],
-          .exporting-map [aria-label^="Targets count"] {
-            background: var(--uamapper-logo-bg) !important;
-            border-color: var(--uamapper-logo-border) !important;
-            border-radius: var(--uamapper-logo-radius) !important;
-            color: var(--uamapper-logo-title-color) !important;
-          }
           .exporting-map .tactical-logo-container-outer {
             top: 20px !important;
             left: 0 !important;

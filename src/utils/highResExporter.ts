@@ -80,6 +80,17 @@ export interface HighResExportOptions {
   watermarkRotation?: number;
   showLegendOverlay?: boolean;
   legendOverlayText?: string;
+  legendTextColor?: string;
+  legendTextFont?: MapFontFamily;
+  legendTextSize?: number;
+  legendTextBackground?: string;
+  legendTextBackgroundOpacity?: number;
+  legendTextBorderColor?: string;
+  legendTextBorderOpacity?: number;
+  legendTextRadius?: number;
+  legendTextPadding?: number;
+  legendTextWeight?: string;
+  legendTextAlign?: string;
   mapLogoTitle?: string;
   mapLogoSubtitle?: string;
   mapLogoTitleColor?: string;
@@ -94,6 +105,13 @@ export interface HighResExportOptions {
   mapLogoRadius?: number;
   mapLogoPadding?: number;
   mapLogoShowTelegram?: boolean;
+  targetCountTextColor?: string;
+  targetCountBackground?: string;
+  targetCountBackgroundOpacity?: number;
+  targetCountBorderColor?: string;
+  targetCountBorderOpacity?: number;
+  targetCountRadius?: number;
+  targetCountPadding?: number;
   showRadarOverlay?: boolean;
   mapFont?: MapFontFamily;
   language?: Language;
@@ -374,6 +392,17 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     watermarkRotation = -25,
     showLegendOverlay = true,
     legendOverlayText = '',
+    legendTextColor = '#f8fafc',
+    legendTextFont,
+    legendTextSize = 9,
+    legendTextBackground = '#111827',
+    legendTextBackgroundOpacity = 50,
+    legendTextBorderColor = '#ffffff',
+    legendTextBorderOpacity = 25,
+    legendTextRadius = 24,
+    legendTextPadding = 12,
+    legendTextWeight = '700',
+    legendTextAlign = 'center',
     mapLogoTitle = 'UA Mapper',
     mapLogoSubtitle = 'BY @KRRIG_ALERTS',
     mapLogoTitleColor = '#e1ff00',
@@ -388,6 +417,13 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     mapLogoRadius = 24,
     mapLogoPadding = 12,
     mapLogoShowTelegram = true,
+    targetCountTextColor = '#e1ff00',
+    targetCountBackground = '#111827',
+    targetCountBackgroundOpacity = 50,
+    targetCountBorderColor = '#ffffff',
+    targetCountBorderOpacity = 25,
+    targetCountRadius = 24,
+    targetCountPadding = 12,
     showRadarOverlay = true,
     mapFont = 'inter',
     language = 'uk',
@@ -403,6 +439,8 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
   // 1. Calculate Viewport & Canvas Dimensions
   const fontCssFamily = getMapFontFamilyCss(mapFont);
   const canvasFontFamily = `"${fontCssFamily.split(',')[0].replace(/["']/g, '')}", Arial, sans-serif`;
+  const legendFontCssFamily = getMapFontFamilyCss(legendTextFont || mapFont);
+  const legendCanvasFontFamily = `"${legendFontCssFamily.split(',')[0].replace(/["']/g, '')}", Arial, sans-serif`;
   const logoFontCssFamily = getMapFontFamilyCss(mapLogoFont || mapFont);
   const logoCanvasFontFamily = `"${logoFontCssFamily.split(',')[0].replace(/["']/g, '')}", Arial, sans-serif`;
   const screenWidth = Math.max(mapContainer.clientWidth, 320);
@@ -1495,11 +1533,11 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
         : 'Ця карта має інформаційний характер, не є офіційним джерелом. Дані які відображені на карті сформовані виключно на основі інформації з каналу @krrig_alerts';
     const textToDisplay = legendOverlayText && legendOverlayText.trim().length > 0 ? legendOverlayText.trim() : defaultLegend;
 
-    const legFontSize = Math.max(9, Math.round(9.5 * visualScale));
-    ctx.font = `bold ${legFontSize}px ${fontCssFamily}`;
+    const legFontSize = Math.max(6, Math.round(legendTextSize * visualScale));
+    ctx.font = `${legendTextWeight} ${legFontSize}px ${legendCanvasFontFamily}`;
 
-    const padX = Math.round(mapLogoPadding * visualScale);
-    const padY = Math.round(Math.max(6, mapLogoPadding * 0.67) * visualScale);
+    const padX = Math.round(legendTextPadding * visualScale);
+    const padY = Math.round(Math.max(4, legendTextPadding * 0.67) * visualScale);
     const maxLegendW = Math.min(targetWidth * 0.88, Math.round(1100 * visualScale));
 
     // Word wrap lines cleanly so no text is truncated
@@ -1536,22 +1574,27 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     ctx.shadowColor = 'rgba(0, 0, 0, 0.40)';
     ctx.shadowBlur = 8 * visualScale;
     ctx.shadowOffsetY = 2 * visualScale;
-    drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, Math.round(mapLogoRadius * visualScale));
-    ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
+    drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, Math.round(legendTextRadius * visualScale));
+    ctx.fillStyle = hexToRgba(legendTextBackground, legendTextBackgroundOpacity / 100);
     ctx.fill();
-    ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
+    ctx.strokeStyle = hexToRgba(legendTextBorderColor, legendTextBorderOpacity / 100);
     ctx.lineWidth = Math.max(1, 1.2 * visualScale);
     ctx.stroke();
 
     ctx.shadowBlur = 0;
 
     // Text lines
-    ctx.fillStyle = mapLogoTitleColor;
-    ctx.textAlign = 'center';
+    ctx.fillStyle = legendTextColor;
+    ctx.textAlign = legendTextAlign as CanvasTextAlign;
     ctx.textBaseline = 'middle';
+    const legendTextX = legendTextAlign === 'left'
+      ? bannerX + padX
+      : legendTextAlign === 'right'
+        ? bannerX + bannerW - padX
+        : targetWidth / 2;
     let textY = bannerY + padY + lineHeight / 2;
     for (const line of lines) {
-      ctx.fillText(line, targetWidth / 2, textY);
+      ctx.fillText(line, legendTextX, textY);
       textY += lineHeight;
     }
 
@@ -1610,15 +1653,15 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
         ctx.shadowBlur = Math.round(18 * visualScale);
         ctx.shadowOffsetY = Math.round(6 * visualScale);
 
-        const glassRadius = Math.round(mapLogoRadius * visualScale);
+        const glassRadius = Math.round(legendTextRadius * visualScale);
         drawRoundRect(ctx, boxX, boxY, boxW, boxH, glassRadius);
 
         const isLight = theme === 'light';
 
-        ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
+        ctx.fillStyle = hexToRgba(legendTextBackground, legendTextBackgroundOpacity / 100);
         ctx.fill();
 
-        ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
+        ctx.strokeStyle = hexToRgba(legendTextBorderColor, legendTextBorderOpacity / 100);
         ctx.lineWidth = Math.max(1, 1.2 * visualScale);
         ctx.stroke();
 
@@ -1638,7 +1681,7 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
         ctx.stroke();
 
         // Draw title
-        ctx.fillStyle = mapLogoTitleColor;
+        ctx.fillStyle = legendTextColor;
         ctx.font = `900 ${titleFontSize}px ${fontCssFamily}`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
@@ -1664,11 +1707,11 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           const rowBoxY = curItemY + rowInnerPad;
           const rowBoxH = rowHeight - rowInnerPad * 2;
           const rowBoxW = boxW - padX * 2;
-          const rowRadius = Math.round(12 * visualScale);
+          const rowRadius = Math.round(legendTextRadius * visualScale);
           drawRoundRect(ctx, boxX + padX, rowBoxY, rowBoxW, rowBoxH, rowRadius);
-          ctx.fillStyle = hexToRgba(mapLogoBackground, Math.max(mapLogoBackgroundOpacity / 100, 0.20));
+          ctx.fillStyle = hexToRgba(legendTextBackground, legendTextBackgroundOpacity / 100);
           ctx.fill();
-          ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
+          ctx.strokeStyle = hexToRgba(legendTextBorderColor, legendTextBorderOpacity / 100);
           ctx.lineWidth = 1 * visualScale;
           ctx.stroke();
 
@@ -1728,7 +1771,7 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           ctx.restore();
 
           // Render Name
-          ctx.fillStyle = mapLogoSubtitleColor;
+          ctx.fillStyle = legendTextColor;
           ctx.font = `bold ${textFontSize}px ${fontCssFamily}`;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
@@ -1739,21 +1782,20 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           const countStr = item.countText || item.count || '1 шт';
           ctx.font = `900 ${textFontSize}px ${fontCssFamily}`;
           const countW = ctx.measureText(countStr).width;
-          const countBadgePadX = Math.round(10 * visualScale);
+          const countBadgePadX = Math.round(targetCountPadding * visualScale);
           const countBadgeH = Math.round(textFontSize * 1.6);
           const countBadgeW = countW + countBadgePadX * 2;
           const countBadgeX = boxX + boxW - padX - Math.round(8 * visualScale) - countBadgeW;
 
-          // Apple Pill Background
-          const pillRadius = Math.round(countBadgeH / 2);
+          const pillRadius = Math.round(targetCountRadius * visualScale);
           drawRoundRect(ctx, countBadgeX, itemMidY - countBadgeH / 2, countBadgeW, countBadgeH, pillRadius);
-          ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
+          ctx.fillStyle = hexToRgba(targetCountBackground, targetCountBackgroundOpacity / 100);
           ctx.fill();
-          ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
+          ctx.strokeStyle = hexToRgba(targetCountBorderColor, targetCountBorderOpacity / 100);
           ctx.lineWidth = 1 * visualScale;
           ctx.stroke();
 
-          ctx.fillStyle = mapLogoTitleColor;
+          ctx.fillStyle = targetCountTextColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(countStr, countBadgeX + countBadgeW / 2, itemMidY);

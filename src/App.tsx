@@ -656,6 +656,25 @@ export default function App() {
   const [legendTextPadding, setLegendTextPadding] = useState(() => { const v = localStorage.getItem('uamapper_legend_text_padding'); return v !== null ? Math.max(0, Math.min(32, Number(v))) : 12; });
   const [legendTextWeight, setLegendTextWeight] = useState(() => localStorage.getItem('uamapper_legend_text_weight') || '700');
   const [legendTextAlign, setLegendTextAlign] = useState(() => localStorage.getItem('uamapper_legend_text_align') || 'center');
+  const [targetCountTextColor, setTargetCountTextColor] = useState(() => localStorage.getItem('uamapper_target_count_text_color') || '#e1ff00');
+  const [targetCountBackground, setTargetCountBackground] = useState(() => localStorage.getItem('uamapper_target_count_background') || '#111827');
+  const [targetCountBackgroundOpacity, setTargetCountBackgroundOpacity] = useState(() => {
+    const saved = localStorage.getItem('uamapper_target_count_background_opacity');
+    return saved !== null ? Math.max(0, Math.min(100, Number(saved))) : 50;
+  });
+  const [targetCountBorderColor, setTargetCountBorderColor] = useState(() => localStorage.getItem('uamapper_target_count_border_color') || '#ffffff');
+  const [targetCountBorderOpacity, setTargetCountBorderOpacity] = useState(() => {
+    const saved = localStorage.getItem('uamapper_target_count_border_opacity');
+    return saved !== null ? Math.max(0, Math.min(100, Number(saved))) : 25;
+  });
+  const [targetCountRadius, setTargetCountRadius] = useState(() => {
+    const saved = localStorage.getItem('uamapper_target_count_radius');
+    return saved !== null ? Math.max(0, Math.min(40, Number(saved))) : 24;
+  });
+  const [targetCountPadding, setTargetCountPadding] = useState(() => {
+    const saved = localStorage.getItem('uamapper_target_count_padding');
+    return saved !== null ? Math.max(0, Math.min(32, Number(saved))) : 12;
+  });
   const [showRadarOverlay, setShowRadarOverlay] = useState<boolean>(() => {
     const saved = localStorage.getItem('visicom_show_radar_overlay');
     return saved !== null ? saved === 'true' : true;
@@ -1688,6 +1707,19 @@ export default function App() {
   }, [legendTextColor, legendTextFont, legendTextSize, legendTextBackground, legendTextBackgroundOpacity, legendTextBorderColor, legendTextBorderOpacity, legendTextRadius, legendTextPadding, legendTextWeight, legendTextAlign]);
 
   useEffect(() => {
+    const values: Record<string, string> = {
+      uamapper_target_count_text_color: targetCountTextColor,
+      uamapper_target_count_background: targetCountBackground,
+      uamapper_target_count_background_opacity: String(targetCountBackgroundOpacity),
+      uamapper_target_count_border_color: targetCountBorderColor,
+      uamapper_target_count_border_opacity: String(targetCountBorderOpacity),
+      uamapper_target_count_radius: String(targetCountRadius),
+      uamapper_target_count_padding: String(targetCountPadding),
+    };
+    Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
+  }, [targetCountTextColor, targetCountBackground, targetCountBackgroundOpacity, targetCountBorderColor, targetCountBorderOpacity, targetCountRadius, targetCountPadding]);
+
+  useEffect(() => {
     localStorage.setItem('visicom_show_radar_overlay', String(showRadarOverlay));
   }, [showRadarOverlay]);
 
@@ -2016,6 +2048,8 @@ export default function App() {
           legendOverlayText,
           legendTextColor, legendTextFont, legendTextSize, legendTextBackground, legendTextBackgroundOpacity,
           legendTextBorderColor, legendTextBorderOpacity, legendTextRadius, legendTextPadding, legendTextWeight, legendTextAlign,
+          targetCountTextColor, targetCountBackground, targetCountBackgroundOpacity,
+          targetCountBorderColor, targetCountBorderOpacity, targetCountRadius, targetCountPadding,
           showLegendOverlay,
           showLogoAndLegendOnMap,
           mapLogoTitle,
@@ -2338,6 +2372,19 @@ export default function App() {
           const value = settings[key];
           if (value !== undefined) { setter(value as never); localStorage.setItem(storageKey, String(value)); }
         }
+        const targetCountSettings = [
+          ['targetCountTextColor', setTargetCountTextColor, 'uamapper_target_count_text_color'],
+          ['targetCountBackground', setTargetCountBackground, 'uamapper_target_count_background'],
+          ['targetCountBackgroundOpacity', setTargetCountBackgroundOpacity, 'uamapper_target_count_background_opacity'],
+          ['targetCountBorderColor', setTargetCountBorderColor, 'uamapper_target_count_border_color'],
+          ['targetCountBorderOpacity', setTargetCountBorderOpacity, 'uamapper_target_count_border_opacity'],
+          ['targetCountRadius', setTargetCountRadius, 'uamapper_target_count_radius'],
+          ['targetCountPadding', setTargetCountPadding, 'uamapper_target_count_padding'],
+        ] as const;
+        for (const [key, setter, storageKey] of targetCountSettings) {
+          const value = settings[key];
+          if (value !== undefined) { setter(value as never); localStorage.setItem(storageKey, String(value)); }
+        }
         if (settings.showLegendOverlay !== undefined) {
           setShowLegendOverlay(settings.showLegendOverlay);
           localStorage.setItem('visicom_show_legend_overlay', String(settings.showLegendOverlay));
@@ -2602,6 +2649,13 @@ export default function App() {
             legendTextPadding={legendTextPadding}
             legendTextWeight={legendTextWeight}
             legendTextAlign={legendTextAlign}
+            targetCountTextColor={targetCountTextColor}
+            targetCountBackground={targetCountBackground}
+            targetCountBackgroundOpacity={targetCountBackgroundOpacity}
+            targetCountBorderColor={targetCountBorderColor}
+            targetCountBorderOpacity={targetCountBorderOpacity}
+            targetCountRadius={targetCountRadius}
+            targetCountPadding={targetCountPadding}
             showRadarOverlay={showRadarOverlay}
             blurMapOnExport={blurMapOnExport}
             mapFont={mapFont}
@@ -3155,6 +3209,13 @@ export default function App() {
               legendTextPadding={legendTextPadding} onUpdateLegendTextPadding={setLegendTextPadding}
               legendTextWeight={legendTextWeight} onUpdateLegendTextWeight={setLegendTextWeight}
               legendTextAlign={legendTextAlign} onUpdateLegendTextAlign={setLegendTextAlign}
+              targetCountTextColor={targetCountTextColor} onUpdateTargetCountTextColor={setTargetCountTextColor}
+              targetCountBackground={targetCountBackground} onUpdateTargetCountBackground={setTargetCountBackground}
+              targetCountBackgroundOpacity={targetCountBackgroundOpacity} onUpdateTargetCountBackgroundOpacity={setTargetCountBackgroundOpacity}
+              targetCountBorderColor={targetCountBorderColor} onUpdateTargetCountBorderColor={setTargetCountBorderColor}
+              targetCountBorderOpacity={targetCountBorderOpacity} onUpdateTargetCountBorderOpacity={setTargetCountBorderOpacity}
+              targetCountRadius={targetCountRadius} onUpdateTargetCountRadius={setTargetCountRadius}
+              targetCountPadding={targetCountPadding} onUpdateTargetCountPadding={setTargetCountPadding}
               showRadarOverlay={showRadarOverlay}
               onUpdateShowRadarOverlay={setShowRadarOverlay}
               blurMapOnExport={blurMapOnExport}

@@ -7,6 +7,13 @@ const getDefaultIconName = (iconType: string, language: Language): string => {
   if (icon) return language === 'uk' ? icon.nameUa : icon.nameEn;
   return language === 'uk' ? 'Маркер' : 'Marker';
 };
+const hexToRgba = (hex: string, opacity: number): string => {
+  const normalized = /^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : '111827';
+  const red = parseInt(normalized.slice(0, 2), 16);
+  const green = parseInt(normalized.slice(2, 4), 16);
+  const blue = parseInt(normalized.slice(4, 6), 16);
+  return `rgba(${red}, ${green}, ${blue}, ${Math.max(0, Math.min(100, opacity)) / 100})`;
+};
 
 import { safeSetItem, optimizeIconDataUrl } from '../utils/storage';
 import { MAP_FONT_CONFIGS } from '../utils/mapFonts';
@@ -123,6 +130,13 @@ interface SidebarProps {
   legendTextPadding?: number; onUpdateLegendTextPadding?: (value: number) => void;
   legendTextWeight?: string; onUpdateLegendTextWeight?: (value: string) => void;
   legendTextAlign?: string; onUpdateLegendTextAlign?: (value: string) => void;
+  targetCountTextColor?: string; onUpdateTargetCountTextColor?: (value: string) => void;
+  targetCountBackground?: string; onUpdateTargetCountBackground?: (value: string) => void;
+  targetCountBackgroundOpacity?: number; onUpdateTargetCountBackgroundOpacity?: (value: number) => void;
+  targetCountBorderColor?: string; onUpdateTargetCountBorderColor?: (value: string) => void;
+  targetCountBorderOpacity?: number; onUpdateTargetCountBorderOpacity?: (value: number) => void;
+  targetCountRadius?: number; onUpdateTargetCountRadius?: (value: number) => void;
+  targetCountPadding?: number; onUpdateTargetCountPadding?: (value: number) => void;
   showRadarOverlay?: boolean;
   onUpdateShowRadarOverlay?: (show: boolean) => void;
   blurMapOnExport?: boolean;
@@ -320,6 +334,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   legendTextPadding = 12, onUpdateLegendTextPadding = (_value) => {},
   legendTextWeight = '700', onUpdateLegendTextWeight = (_value) => {},
   legendTextAlign = 'center', onUpdateLegendTextAlign = (_value) => {},
+  targetCountTextColor = '#e1ff00', onUpdateTargetCountTextColor = (_value) => {},
+  targetCountBackground = '#111827', onUpdateTargetCountBackground = (_value) => {},
+  targetCountBackgroundOpacity = 50, onUpdateTargetCountBackgroundOpacity = (_value) => {},
+  targetCountBorderColor = '#ffffff', onUpdateTargetCountBorderColor = (_value) => {},
+  targetCountBorderOpacity = 25, onUpdateTargetCountBorderOpacity = (_value) => {},
+  targetCountRadius = 24, onUpdateTargetCountRadius = (_value) => {},
+  targetCountPadding = 12, onUpdateTargetCountPadding = (_value) => {},
   showRadarOverlay = true,
   onUpdateShowRadarOverlay = (_show) => {},
   blurMapOnExport = false,
@@ -3780,6 +3801,80 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">{isUa ? 'Показувати іконку Telegram' : 'Show Telegram icon'}</span>
                   <input type="checkbox" checked={mapLogoShowTelegram} onChange={(e) => onUpdateMapLogoShowTelegram(e.target.checked)} className="accent-blue-500 w-4 h-4" />
                 </label>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      {isUa ? 'Відмітка кількості цілей' : 'Target count badge'}
+                    </span>
+                    <span className="block text-[9px] text-slate-400">
+                      {isUa ? 'Окреме оформлення лічильників на карті та експорті' : 'Customize target count badges on map and export'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onUpdateTargetCountTextColor('#e1ff00');
+                      onUpdateTargetCountBackground('#111827');
+                      onUpdateTargetCountBackgroundOpacity(50);
+                      onUpdateTargetCountBorderColor('#ffffff');
+                      onUpdateTargetCountBorderOpacity(25);
+                      onUpdateTargetCountRadius(24);
+                      onUpdateTargetCountPadding(12);
+                    }}
+                    className="px-2 py-1 rounded-lg text-[9px] font-bold bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/15"
+                  >
+                    {isUa ? 'Скинути' : 'Reset'}
+                  </button>
+                </div>
+
+                <div className="flex justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-black/20 p-3">
+                  <span
+                    className="inline-block border text-[10px] font-black"
+                    style={{
+                      color: targetCountTextColor,
+                      backgroundColor: hexToRgba(targetCountBackground, targetCountBackgroundOpacity),
+                      borderColor: hexToRgba(targetCountBorderColor, targetCountBorderOpacity),
+                      borderRadius: targetCountRadius,
+                      padding: `3px ${targetCountPadding}px`,
+                    }}
+                  >
+                    12
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    [isUa ? 'Колір числа' : 'Number color', targetCountTextColor, onUpdateTargetCountTextColor],
+                    [isUa ? 'Колір фону' : 'Background', targetCountBackground, onUpdateTargetCountBackground],
+                    [isUa ? 'Колір рамки' : 'Border', targetCountBorderColor, onUpdateTargetCountBorderColor],
+                  ].map(([label, value, update]) => (
+                    <label key={String(label)} className="space-y-1 min-w-0">
+                      <span className="block text-[9px] font-semibold text-slate-500 dark:text-slate-400 truncate">{label}</span>
+                      <div className="flex items-center justify-center rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181d28] p-1.5">
+                        <input type="color" value={String(value)} onChange={(e) => (update as (v: string) => void)(e.target.value)} className="w-7 h-7 border-0 bg-transparent cursor-pointer" />
+                      </div>
+                    </label>
+                  ))}
+                </div>
+
+                {([
+                  ['count-bg-opacity', isUa ? 'Прозорість фону' : 'Background opacity', targetCountBackgroundOpacity, onUpdateTargetCountBackgroundOpacity, 0, 100, '%'],
+                  ['count-border-opacity', isUa ? 'Прозорість рамки' : 'Border opacity', targetCountBorderOpacity, onUpdateTargetCountBorderOpacity, 0, 100, '%'],
+                  ['count-radius', isUa ? 'Заокруглення' : 'Corner radius', targetCountRadius, onUpdateTargetCountRadius, 0, 40, 'px'],
+                  ['count-padding', isUa ? 'Внутрішні відступи' : 'Inner padding', targetCountPadding, onUpdateTargetCountPadding, 0, 32, 'px'],
+                ] as const).map(([id, label, value, update, min, max, unit]) => (
+                  <label key={id} className="block space-y-1">
+                    <span className="flex justify-between text-[9px] font-semibold text-slate-500 dark:text-slate-400">
+                      <span>{label}</span><span className="font-mono">{value}{unit}</span>
+                    </span>
+                    <input type="range" min={min} max={max} step="1" value={value}
+                      onChange={(e) => update(Number(e.target.value))}
+                      className="w-full accent-blue-500 h-1.5 bg-slate-200 dark:bg-white/10 rounded-lg cursor-pointer" />
+                  </label>
+                ))}
               </div>
 
               {/* Watermark Configuration Block */}
