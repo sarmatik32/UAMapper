@@ -6055,8 +6055,8 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
                     const asset = item.customIconUrl || MONITORWAR_ICON_ASSETS[item.iconType || ''] ||
                       (item.iconType === 'standard-aircraft' ? '/img/aircraft.png' : item.iconType === 'standard-symbol-2' ? '/img/icon2.png' : '');
                     return (
-                      <div key={item.id} className={`flex items-center justify-center gap-1.5 shrink-0 px-2 py-1 rounded-xl border backdrop-blur-md ${
-                        theme === 'light' ? 'bg-white/10 border-white/20' : 'bg-slate-950/10 border-white/20'
+                      <div key={item.id} className={`flex items-center justify-center gap-1.5 shrink-0 px-2 py-1 rounded-xl backdrop-blur-md ${
+                        theme === 'light' ? 'bg-white/10' : 'bg-slate-950/10'
                       }`}>
                         <div className="w-5 h-5 shrink-0 flex items-center justify-center">
                           {asset ? (

@@ -1711,9 +1711,6 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           drawRoundRect(ctx, boxX + padX, rowBoxY, rowBoxW, rowBoxH, rowRadius);
           ctx.fillStyle = hexToRgba(legendTextBackground, legendTextBackgroundOpacity / 100);
           ctx.fill();
-          ctx.strokeStyle = hexToRgba(legendTextBorderColor, legendTextBorderOpacity / 100);
-          ctx.lineWidth = 1 * visualScale;
-          ctx.stroke();
 
           // Apple Glass Icon Box
           const iconBgRadius = Math.round(8 * visualScale);
