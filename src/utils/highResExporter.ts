@@ -80,6 +80,20 @@ export interface HighResExportOptions {
   watermarkRotation?: number;
   showLegendOverlay?: boolean;
   legendOverlayText?: string;
+  mapLogoTitle?: string;
+  mapLogoSubtitle?: string;
+  mapLogoTitleColor?: string;
+  mapLogoSubtitleColor?: string;
+  mapLogoFont?: MapFontFamily;
+  mapLogoTitleSize?: number;
+  mapLogoSubtitleSize?: number;
+  mapLogoBackground?: string;
+  mapLogoBackgroundOpacity?: number;
+  mapLogoBorderColor?: string;
+  mapLogoBorderOpacity?: number;
+  mapLogoRadius?: number;
+  mapLogoPadding?: number;
+  mapLogoShowTelegram?: boolean;
   showRadarOverlay?: boolean;
   mapFont?: MapFontFamily;
   language?: Language;
@@ -360,6 +374,20 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     watermarkRotation = -25,
     showLegendOverlay = true,
     legendOverlayText = '',
+    mapLogoTitle = 'UA Mapper',
+    mapLogoSubtitle = 'BY @KRRIG_ALERTS',
+    mapLogoTitleColor = '#e1ff00',
+    mapLogoSubtitleColor = '#ffffff',
+    mapLogoFont,
+    mapLogoTitleSize = 16,
+    mapLogoSubtitleSize = 9,
+    mapLogoBackground = '#111827',
+    mapLogoBackgroundOpacity = 50,
+    mapLogoBorderColor = '#ffffff',
+    mapLogoBorderOpacity = 25,
+    mapLogoRadius = 24,
+    mapLogoPadding = 12,
+    mapLogoShowTelegram = true,
     showRadarOverlay = true,
     mapFont = 'inter',
     language = 'uk',
@@ -375,6 +403,8 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
   // 1. Calculate Viewport & Canvas Dimensions
   const fontCssFamily = getMapFontFamilyCss(mapFont);
   const canvasFontFamily = `"${fontCssFamily.split(',')[0].replace(/["']/g, '')}", Arial, sans-serif`;
+  const logoFontCssFamily = getMapFontFamilyCss(mapLogoFont || mapFont);
+  const logoCanvasFontFamily = `"${logoFontCssFamily.split(',')[0].replace(/["']/g, '')}", Arial, sans-serif`;
   const screenWidth = Math.max(mapContainer.clientWidth, 320);
   const screenHeight = Math.max(mapContainer.clientHeight, 240);
   const aspect = screenHeight / screenWidth;
@@ -1383,26 +1413,30 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
   // 11. Top Tactical Logo Capsule ("1. лого")
   try {
     ctx.save();
-    const logoTitle = 'UA Mapper';
-    const logoAuthor = 'BY @KRRIG_ALERTS';
-    const logoTitleColor = theme === 'light' ? 'rgb(225, 255, 0)' : 'rgb(255, 0, 0)';
-    const logoAuthorColor = theme === 'light' ? '#ffffff' : '#020617';
+    const logoTitle = mapLogoTitle;
+    const logoAuthor = mapLogoSubtitle;
+    const logoTitleColor = mapLogoTitleColor;
+    const logoAuthorColor = mapLogoSubtitleColor;
 
-    const titleFontSize = Math.round(16 * visualScale);
-    const authorFontSize = Math.round(9 * visualScale);
+    const titleFontSize = Math.round(mapLogoTitleSize * visualScale);
+    const authorFontSize = Math.round(mapLogoSubtitleSize * visualScale);
     const tgIconSize = Math.round(16 * visualScale);
 
-    ctx.font = `bold ${titleFontSize}px ${fontCssFamily}`;
+    ctx.font = `bold ${titleFontSize}px ${logoCanvasFontFamily}`;
     const titleWidth = ctx.measureText(logoTitle).width;
 
-    ctx.font = `bold ${authorFontSize}px ${fontCssFamily}`;
+    ctx.font = `bold ${authorFontSize}px ${logoCanvasFontFamily}`;
     const authorWidth = ctx.measureText(logoAuthor).width;
 
     const padX = Math.round(16 * visualScale);
     const padY = Math.round(8 * visualScale);
     const gap = Math.round(8 * visualScale);
     const dividerW = Math.round(1 * visualScale);
-    const totalContentW = titleWidth + gap + dividerW + gap + authorWidth + gap + tgIconSize;
+    const totalContentW = titleWidth
+      + gap
+      + (logoAuthor ? dividerW + gap : 0)
+      + (logoAuthor ? authorWidth + gap : 0)
+      + (mapLogoShowTelegram ? tgIconSize : 0);
     const capsuleW = totalContentW + padX * 2;
     const capsuleH = Math.max(titleFontSize, tgIconSize) + padY * 2;
     const capsuleX = (targetWidth - capsuleW) / 2;
@@ -1412,10 +1446,10 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
     ctx.shadowBlur = 10 * visualScale;
     ctx.shadowOffsetY = 3 * visualScale;
-    drawRoundRect(ctx, capsuleX, capsuleY, capsuleW, capsuleH, capsuleH / 2);
-    ctx.fillStyle = theme === 'light' ? 'rgba(2, 6, 23, 0.55)' : 'rgba(255, 255, 255, 0.55)';
+    drawRoundRect(ctx, capsuleX, capsuleY, capsuleW, capsuleH, Math.round(mapLogoRadius * visualScale));
+    ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
     ctx.fill();
-    ctx.strokeStyle = theme === 'light' ? 'rgba(255, 255, 255, 0.20)' : 'rgba(0, 0, 0, 0.15)';
+    ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
     ctx.lineWidth = Math.max(1, 1.2 * visualScale);
     ctx.stroke();
 
@@ -1424,27 +1458,28 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     // Draw Title
     let curX = capsuleX + padX;
     const midY = capsuleY + capsuleH / 2;
-    ctx.font = `bold ${titleFontSize}px ${fontCssFamily}`;
+    ctx.font = `bold ${titleFontSize}px ${logoCanvasFontFamily}`;
     ctx.fillStyle = logoTitleColor;
     ctx.textBaseline = 'middle';
     ctx.fillText(logoTitle, curX, midY);
     curX += titleWidth + gap;
 
-    // Divider line
-    ctx.fillStyle = theme === 'light' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(2, 6, 23, 0.25)';
-    ctx.fillRect(curX, midY - Math.round(7 * visualScale), dividerW, Math.round(14 * visualScale));
-    curX += dividerW + gap;
+    if (logoAuthor) {
+      ctx.fillStyle = hexToRgba(mapLogoSubtitleColor, 0.30);
+      ctx.fillRect(curX, midY - Math.round(7 * visualScale), dividerW, Math.round(14 * visualScale));
+      curX += dividerW + gap;
 
-    // Author
-    ctx.font = `bold ${authorFontSize}px ${fontCssFamily}`;
-    ctx.fillStyle = logoAuthorColor;
-    ctx.fillText(logoAuthor, curX, midY);
-    curX += authorWidth + gap;
+      ctx.font = `bold ${authorFontSize}px ${logoCanvasFontFamily}`;
+      ctx.fillStyle = logoAuthorColor;
+      ctx.fillText(logoAuthor, curX, midY);
+      curX += authorWidth + gap;
+    }
 
-    // Telegram icon
-    const tgSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="${tgIconSize}" height="${tgIconSize}"><defs><linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2AABEE"/><stop offset="100%" stop-color="#229ED9"/></linearGradient></defs><circle cx="14" cy="14" r="13" fill="url(#tg)"/><path d="M10.8 14.9L10.5 19.1C10.9 19.1 11.1 18.9 11.3 18.7L13.2 16.9L17.2 19.8C17.9 20.2 18.4 20.0 18.6 19.2L21.2 6.9C21.4 6.0 20.8 5.6 20.2 5.9L4.8 11.8C3.9 12.2 3.9 12.7 4.7 13.0L8.6 14.2L17.6 8.5C18.0 8.2 18.4 8.4 18.1 8.7L10.8 14.9Z" fill="white"/></svg>`;
-    const tgImg = await loadSvgImage(tgSvg);
-    ctx.drawImage(tgImg, curX, midY - tgIconSize / 2, tgIconSize, tgIconSize);
+    if (mapLogoShowTelegram) {
+      const tgSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="${tgIconSize}" height="${tgIconSize}"><defs><linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2AABEE"/><stop offset="100%" stop-color="#229ED9"/></linearGradient></defs><circle cx="14" cy="14" r="13" fill="url(#tg)"/><path d="M10.8 14.9L10.5 19.1C10.9 19.1 11.1 18.9 11.3 18.7L13.2 16.9L17.2 19.8C17.9 20.2 18.4 20.0 18.6 19.2L21.2 6.9C21.4 6.0 20.8 5.6 20.2 5.9L4.8 11.8C3.9 12.2 3.9 12.7 4.7 13.0L8.6 14.2L17.6 8.5C18.0 8.2 18.4 8.4 18.1 8.7L10.8 14.9Z" fill="white"/></svg>`;
+      const tgImg = await loadSvgImage(tgSvg);
+      ctx.drawImage(tgImg, curX, midY - tgIconSize / 2, tgIconSize, tgIconSize);
+    }
 
     ctx.restore();
   } catch (logoErr) {
@@ -1463,8 +1498,8 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     const legFontSize = Math.max(9, Math.round(9.5 * visualScale));
     ctx.font = `bold ${legFontSize}px ${fontCssFamily}`;
 
-    const padX = Math.round(20 * visualScale);
-    const padY = Math.round(8 * visualScale);
+    const padX = Math.round(mapLogoPadding * visualScale);
+    const padY = Math.round(Math.max(6, mapLogoPadding * 0.67) * visualScale);
     const maxLegendW = Math.min(targetWidth * 0.88, Math.round(1100 * visualScale));
 
     // Word wrap lines cleanly so no text is truncated
@@ -1501,17 +1536,17 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
     ctx.shadowColor = 'rgba(0, 0, 0, 0.40)';
     ctx.shadowBlur = 8 * visualScale;
     ctx.shadowOffsetY = 2 * visualScale;
-    drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, Math.min(bannerH / 2, Math.round(18 * visualScale)));
-    ctx.fillStyle = theme === 'light' ? 'rgba(2, 6, 23, 0.60)' : 'rgba(255, 255, 255, 0.60)';
+    drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, Math.round(mapLogoRadius * visualScale));
+    ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
     ctx.fill();
-    ctx.strokeStyle = theme === 'light' ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.15)';
+    ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
     ctx.lineWidth = Math.max(1, 1.2 * visualScale);
     ctx.stroke();
 
     ctx.shadowBlur = 0;
 
     // Text lines
-    ctx.fillStyle = theme === 'light' ? '#f1f5f9' : '#020617';
+    ctx.fillStyle = mapLogoTitleColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     let textY = bannerY + padY + lineHeight / 2;
@@ -1575,35 +1610,15 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
         ctx.shadowBlur = Math.round(18 * visualScale);
         ctx.shadowOffsetY = Math.round(6 * visualScale);
 
-        const glassRadius = Math.round(20 * visualScale);
+        const glassRadius = Math.round(mapLogoRadius * visualScale);
         drawRoundRect(ctx, boxX, boxY, boxW, boxH, glassRadius);
 
         const isLight = theme === 'light';
 
-        // Glass background gradient
-        const glassGrad = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
-        if (isLight) {
-          glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-          glassGrad.addColorStop(1, 'rgba(248, 250, 252, 0.96)');
-        } else {
-          glassGrad.addColorStop(0, 'rgba(15, 23, 42, 0.88)');
-          glassGrad.addColorStop(1, 'rgba(10, 15, 29, 0.92)');
-        }
-        ctx.fillStyle = glassGrad;
+        ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
         ctx.fill();
 
-        // Apple Specular Glass Border (Refraction highlight gradient)
-        const strokeGrad = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
-        if (isLight) {
-          strokeGrad.addColorStop(0, 'rgba(203, 213, 225, 0.95)');
-          strokeGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.70)');
-          strokeGrad.addColorStop(1, 'rgba(203, 213, 225, 0.50)');
-        } else {
-          strokeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
-          strokeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.18)');
-          strokeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.10)');
-        }
-        ctx.strokeStyle = strokeGrad;
+        ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
         ctx.lineWidth = Math.max(1, 1.2 * visualScale);
         ctx.stroke();
 
@@ -1623,7 +1638,7 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
         ctx.stroke();
 
         // Draw title
-        ctx.fillStyle = isLight ? '#0f172a' : '#fcd34d';
+        ctx.fillStyle = mapLogoTitleColor;
         ctx.font = `900 ${titleFontSize}px ${fontCssFamily}`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
@@ -1651,9 +1666,9 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           const rowBoxW = boxW - padX * 2;
           const rowRadius = Math.round(12 * visualScale);
           drawRoundRect(ctx, boxX + padX, rowBoxY, rowBoxW, rowBoxH, rowRadius);
-          ctx.fillStyle = isLight ? 'rgba(241, 245, 249, 0.92)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.fillStyle = hexToRgba(mapLogoBackground, Math.max(mapLogoBackgroundOpacity / 100, 0.20));
           ctx.fill();
-          ctx.strokeStyle = isLight ? 'rgba(226, 232, 240, 0.90)' : 'rgba(255, 255, 255, 0.15)';
+          ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
           ctx.lineWidth = 1 * visualScale;
           ctx.stroke();
 
@@ -1713,7 +1728,7 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           ctx.restore();
 
           // Render Name
-          ctx.fillStyle = isLight ? '#0f172a' : '#ffffff';
+          ctx.fillStyle = mapLogoSubtitleColor;
           ctx.font = `bold ${textFontSize}px ${fontCssFamily}`;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
@@ -1732,13 +1747,13 @@ export async function renderHighResMapToBlob(options: HighResExportOptions): Pro
           // Apple Pill Background
           const pillRadius = Math.round(countBadgeH / 2);
           drawRoundRect(ctx, countBadgeX, itemMidY - countBadgeH / 2, countBadgeW, countBadgeH, pillRadius);
-          ctx.fillStyle = isLight ? 'rgba(37, 99, 235, 0.12)' : 'rgba(245, 158, 11, 0.22)';
+          ctx.fillStyle = hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity / 100);
           ctx.fill();
-          ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.35)' : 'rgba(245, 158, 11, 0.50)';
+          ctx.strokeStyle = hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity / 100);
           ctx.lineWidth = 1 * visualScale;
           ctx.stroke();
 
-          ctx.fillStyle = isLight ? '#1d4ed8' : '#fcd34d';
+          ctx.fillStyle = mapLogoTitleColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(countStr, countBadgeX + countBadgeW / 2, itemMidY);

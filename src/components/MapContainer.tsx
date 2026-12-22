@@ -5665,7 +5665,15 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
       <div 
         id="map-stage-wrapper" 
         className={`relative w-full h-full overflow-hidden ${theme === 'light' ? 'bg-slate-50' : 'bg-slate-950'} ${!showLogoAndLegendOnMap ? 'hide-map-branding' : ''}`} 
-        style={{ fontFamily: fontCssValue }}
+        style={{
+          fontFamily: fontCssValue,
+          '--uamapper-logo-bg': hexToRgba(mapLogoBackground, mapLogoBackgroundOpacity),
+          '--uamapper-logo-border': hexToRgba(mapLogoBorderColor, mapLogoBorderOpacity),
+          '--uamapper-logo-radius': `${mapLogoRadius}px`,
+          '--uamapper-logo-padding': `${mapLogoPadding}px`,
+          '--uamapper-logo-title-color': mapLogoTitleColor,
+          '--uamapper-logo-subtitle-color': mapLogoSubtitleColor,
+        } as React.CSSProperties}
       >
         {/* Actual Map Container */}
         <div 
@@ -6729,6 +6737,37 @@ export const MapContainer = forwardRef<MapContainerRef, MapContainerProps>(({
           }
 
           /* Custom overrides during image export on all screen sizes to keep layout pristine */
+          /* Exported legend and target plaques use the exact configured logo capsule style. */
+          .exporting-map .tactical-legend-wrapper,
+          .exporting-map .tactical-map-signs-strip {
+            background: var(--uamapper-logo-bg) !important;
+            border-color: var(--uamapper-logo-border) !important;
+            border-radius: var(--uamapper-logo-radius) !important;
+            color: var(--uamapper-logo-title-color) !important;
+          }
+          .exporting-map .tactical-legend-wrapper {
+            padding: var(--uamapper-logo-padding) !important;
+          }
+          .exporting-map .tactical-legend-text,
+          .exporting-map .tactical-map-signs-strip,
+          .exporting-map .tactical-map-signs-strip * {
+            color: var(--uamapper-logo-title-color) !important;
+          }
+          .exporting-map .tactical-map-signs-strip {
+            padding: var(--uamapper-logo-padding) !important;
+          }
+          .exporting-map .tactical-map-signs-strip > div > div {
+            background: var(--uamapper-logo-bg) !important;
+            border-color: var(--uamapper-logo-border) !important;
+            border-radius: var(--uamapper-logo-radius) !important;
+          }
+          .exporting-map [aria-label^="Кількість цілей"],
+          .exporting-map [aria-label^="Targets count"] {
+            background: var(--uamapper-logo-bg) !important;
+            border-color: var(--uamapper-logo-border) !important;
+            border-radius: var(--uamapper-logo-radius) !important;
+            color: var(--uamapper-logo-title-color) !important;
+          }
           .exporting-map .tactical-logo-container-outer {
             top: 20px !important;
             left: 0 !important;
